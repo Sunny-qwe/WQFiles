@@ -4648,8 +4648,14 @@ static void wq_trace_navigation_bar(UINavigationController *nav, NSString *when)
     if (!wq_prism_enabled()) return;
     self.navigationBar.prefersLargeTitles = YES;
     UINavigationBarAppearance *appearance = [UINavigationBarAppearance new];
-    [appearance configureWithDefaultBackground];
-    appearance.backgroundColor = [UIColor clearColor];
+    [appearance configureWithTransparentBackground];
+    // Blend with the prism backdrop instead of a stark white band: the bar
+    // takes the gradient's top color (dynamic, so light/dark and themes
+    // follow), slightly translucent so scrolling content softens under it.
+    appearance.backgroundColor = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+        BOOL dark = traits.userInterfaceStyle == UIUserInterfaceStyleDark;
+        return [wq_prism_palette(dark).baseTop colorWithAlphaComponent:0.92];
+    }];
     appearance.shadowColor = [UIColor clearColor];
     self.navigationBar.standardAppearance = appearance;
     self.navigationBar.scrollEdgeAppearance = appearance;
@@ -4662,6 +4668,17 @@ static void wq_trace_navigation_bar(UINavigationController *nav, NSString *when)
 - (void)themeChanged
 {
     self.navigationBar.tintColor = wq_theme_accent();   // a new object, so the bar redraws
+    if (!wq_prism_enabled()) return;
+    UINavigationBarAppearance *appearance = [UINavigationBarAppearance new];
+    [appearance configureWithTransparentBackground];
+    appearance.backgroundColor = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+        BOOL dark = traits.userInterfaceStyle == UIUserInterfaceStyleDark;
+        return [wq_prism_palette(dark).baseTop colorWithAlphaComponent:0.92];
+    }];
+    appearance.shadowColor = [UIColor clearColor];
+    self.navigationBar.standardAppearance = appearance;
+    self.navigationBar.scrollEdgeAppearance = appearance;
+    self.navigationBar.compactAppearance = appearance;
 }
 
 - (void)navigationController:(UINavigationController *)nav willShowViewController:(UIViewController *)vc animated:(BOOL)animated
@@ -7720,7 +7737,18 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
 @interface WQPrismTabController : UITabBarController <UITabBarControllerDelegate>
 @end
 
-@implementation WQPrismTabController
+@implementation WQPrismTabController {
+    UIView *_dock;                 // floating bottom bar (FlClash-style)
+    UIView *_dockSurface;
+    NSMutableArray<UIButton *> *_dockButtons;
+    NSMutableArray<UIView *> *_dockCapsules;
+    NSMutableArray<UILabel *> *_dockBadges;
+}
+
+// Floating dock metrics, measured from FlClash's NavigationDock.
+static const CGFloat kWQDockHeight = 62;
+static const CGFloat kWQDockSideMargin = 21;
+static const CGFloat kWQDockInnerPadding = 4;
 
 - (void)viewDidLoad
 {
@@ -7748,9 +7776,190 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
     self.selectedIndex = 0;
     self.delegate = self;
     self.tabBar.tintColor = wq_theme_accent();
+    [self wq_installDock];
     __weak typeof(self) weakSelf = self;
     [NSNotificationCenter.defaultCenter addObserverForName:WQThemeChangedNotification object:nil queue:NSOperationQueue.mainQueue
-                                                usingBlock:^(NSNotification *__unused n) { weakSelf.tabBar.tintColor = wq_theme_accent(); }];
+                                                usingBlock:^(NSNotification *__unused n) {
+        weakSelf.tabBar.tintColor = wq_theme_accent();
+        [weakSelf wq_refreshDock];
+    }];
+}
+
+// The system tab bar is replaced by a floating rounded dock: side margins,
+// a soft shadow, and a capsule lens behind the selected tab. Tab items stay
+// the source of truth for titles, images and busy badges.
+- (void)wq_installDock
+{
+    self.tabBar.hidden = YES;
+    _dock = [UIView new];
+    _dock.backgroundColor = [UIColor clearColor];
+    _dock.layer.shadowColor = UIColor.blackColor.CGColor;
+    _dock.layer.shadowOffset = CGSizeMake(0, 8);
+    _dock.layer.shadowRadius = 24;
+    _dock.layer.shadowOpacity = 0.08;
+    _dockSurface = [UIView new];
+    _dockSurface.layer.cornerRadius = kWQDockHeight / 2;
+    _dockSurface.layer.cornerCurve = kCACornerCurveContinuous;
+    _dockSurface.clipsToBounds = YES;
+    [_dock addSubview:_dockSurface];
+    _dockButtons = [NSMutableArray new];
+    _dockCapsules = [NSMutableArray new];
+    _dockBadges = [NSMutableArray new];
+    for (NSUInteger i = 0; i < self.viewControllers.count; i++) {
+        UIButton *button = [UIButton buttonWithType:UIButtonTypeCustom];
+        button.tag = (NSInteger)i;
+        [button addTarget:self action:@selector(wq_dockTapped:) forControlEvents:UIControlEventTouchUpInside];
+        UIView *capsule = [UIView new];
+        capsule.userInteractionEnabled = NO;
+        capsule.layer.cornerCurve = kCACornerCurveContinuous;
+        [button addSubview:capsule];
+        UIImageView *icon = [[UIImageView alloc] initWithImage:self.viewControllers[i].tabBarItem.image];
+        icon.tag = 1;
+        icon.contentMode = UIViewContentModeScaleAspectFit;
+        icon.userInteractionEnabled = NO;
+        [button addSubview:icon];
+        UILabel *label = [UILabel new];
+        label.tag = 2;
+        label.font = [UIFont systemFontOfSize:10];
+        label.textAlignment = NSTextAlignmentCenter;
+        label.userInteractionEnabled = NO;
+        [button addSubview:label];
+        UILabel *badge = [UILabel new];
+        badge.font = [UIFont systemFontOfSize:10 weight:UIFontWeightSemibold];
+        badge.textColor = UIColor.whiteColor;
+        badge.backgroundColor = UIColor.systemGrayColor;
+        badge.textAlignment = NSTextAlignmentCenter;
+        badge.clipsToBounds = YES;
+        badge.userInteractionEnabled = NO;
+        badge.hidden = YES;
+        [button addSubview:badge];
+        [_dockSurface addSubview:button];
+        [_dockButtons addObject:button];
+        [_dockCapsules addObject:capsule];
+        [_dockBadges addObject:badge];
+        [self.viewControllers[i].tabBarItem addObserver:self forKeyPath:@"badgeValue"
+                                                 options:NSKeyValueObservingOptionNew context:NULL];
+        [self.viewControllers[i].tabBarItem addObserver:self forKeyPath:@"title"
+                                                 options:NSKeyValueObservingOptionNew context:NULL];
+    }
+    [self.view addSubview:_dock];
+    [self wq_refreshDock];
+}
+
+- (void)dealloc
+{
+    for (UIViewController *vc in self.viewControllers) {
+        [vc.tabBarItem removeObserver:self forKeyPath:@"badgeValue"];
+        [vc.tabBarItem removeObserver:self forKeyPath:@"title"];
+    }
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object
+                        change:(NSDictionary *)change context:(void *)context
+{
+    (void)keyPath; (void)object; (void)change; (void)context;
+    dispatch_async(dispatch_get_main_queue(), ^{ [self wq_refreshDock]; });
+}
+
+- (void)wq_dockTapped:(UIButton *)sender
+{
+    NSInteger index = sender.tag;
+    if (index == (NSInteger)self.selectedIndex) {
+        // Same-tab tap pops to the tab's first screen, asking first when an
+        // editor holds unsaved changes (as the system tab bar did).
+        UIViewController *vc = self.selectedViewController;
+        if ([vc isKindOfClass:WQNavigationController.class]) {
+            WQNavigationController *nav = (WQNavigationController *)vc;
+            if (![nav wq_confirmLeavingEditorForHome])
+                [nav popToRootViewControllerAnimated:YES];
+        }
+        return;
+    }
+    self.selectedIndex = (NSUInteger)index;
+}
+
+- (void)setSelectedIndex:(NSUInteger)selectedIndex
+{
+    [super setSelectedIndex:selectedIndex];
+    [self wq_refreshDock];
+}
+
+- (void)setSelectedViewController:(UIViewController *)selectedViewController
+{
+    [super setSelectedViewController:selectedViewController];
+    [self wq_refreshDock];
+}
+
+- (void)wq_refreshDock
+{
+    if (!_dock) return;
+    BOOL dark = self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
+    _dockSurface.backgroundColor = [UIColor.systemBackgroundColor colorWithAlphaComponent:dark ? 0.92 : 0.96];
+    _dock.layer.shadowOpacity = dark ? 0.24 : 0.08;
+    UIColor *accent = wq_theme_accent();
+    for (NSUInteger i = 0; i < _dockButtons.count; i++) {
+        BOOL selected = i == self.selectedIndex;
+        UITabBarItem *item = self.viewControllers[i].tabBarItem;
+        _dockCapsules[i].backgroundColor = selected ? [accent colorWithAlphaComponent:dark ? 0.32 : 0.16]
+                                                    : [UIColor clearColor];
+        UIImageView *icon = [_dockButtons[i] viewWithTag:1];
+        icon.image = item.image;
+        icon.tintColor = selected ? accent : UIColor.secondaryLabelColor;
+        UILabel *label = [_dockButtons[i] viewWithTag:2];
+        label.text = item.title;
+        label.textColor = selected ? accent : UIColor.secondaryLabelColor;
+        _dockBadges[i].text = item.badgeValue;
+        _dockBadges[i].hidden = !item.badgeValue.length;
+        _dockButtons[i].accessibilityLabel = item.title;
+        _dockButtons[i].accessibilityTraits = selected ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected
+                                                        : UIAccessibilityTraitButton;
+    }
+    [self.view setNeedsLayout];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previous
+{
+    [super traitCollectionDidChange:previous];
+    if (previous.userInterfaceStyle != self.traitCollection.userInterfaceStyle)
+        [self wq_refreshDock];
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    if (!_dock) return;
+    CGFloat bottomMargin = MAX(kWQDockSideMargin, self.view.safeAreaInsets.bottom);
+    CGRect bounds = self.view.bounds;
+    _dock.frame = CGRectMake(kWQDockSideMargin,
+                             bounds.size.height - bottomMargin - kWQDockHeight,
+                             bounds.size.width - 2 * kWQDockSideMargin,
+                             kWQDockHeight);
+    _dockSurface.frame = _dock.bounds;
+    _dock.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:_dock.bounds
+                                                        cornerRadius:kWQDockHeight / 2].CGPath;
+    CGFloat innerWidth = _dock.bounds.size.width - 2 * kWQDockInnerPadding;
+    CGFloat buttonWidth = innerWidth / MAX(_dockButtons.count, 1);
+    for (NSUInteger i = 0; i < _dockButtons.count; i++) {
+        UIButton *button = _dockButtons[i];
+        button.frame = CGRectMake(kWQDockInnerPadding + i * buttonWidth, kWQDockInnerPadding,
+                                  buttonWidth, kWQDockHeight - 2 * kWQDockInnerPadding);
+        UIView *capsule = _dockCapsules[i];
+        capsule.frame = button.bounds;
+        capsule.layer.cornerRadius = button.bounds.size.height / 2;
+        UIImageView *icon = [button viewWithTag:1];
+        icon.frame = CGRectMake((button.bounds.size.width - 28) / 2, 6, 28, 28);
+        UILabel *label = [button viewWithTag:2];
+        label.frame = CGRectMake(0, 35, button.bounds.size.width, 12);
+        UILabel *badge = _dockBadges[i];
+        CGFloat badgeWidth = MAX(16, [badge sizeThatFits:CGSizeMake(60, 16)].width + 8);
+        badge.frame = CGRectMake(button.bounds.size.width / 2 + 6, 2, badgeWidth, 16);
+        badge.layer.cornerRadius = 8;
+    }
+    // Keep page content clear of the floating dock.
+    CGFloat inset = kWQDockHeight + bottomMargin - self.view.safeAreaInsets.bottom;
+    for (UIViewController *vc in self.viewControllers)
+        vc.additionalSafeAreaInsets = UIEdgeInsetsMake(0, 0, MAX(inset, 0), 0);
+    [self.view bringSubviewToFront:_dock];
 }
 
 - (BOOL)tabBarController:(UITabBarController *)tabBarController shouldSelectViewController:(UIViewController *)viewController
