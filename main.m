@@ -7747,7 +7747,8 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
 
 // Floating dock metrics, measured from FlClash's NavigationDock.
 static const CGFloat kWQDockHeight = 62;
-static const CGFloat kWQDockSideMargin = 21;
+static const CGFloat kWQDockSideMargin = 10;
+static const CGFloat kWQDockBottomMargin = 21;
 static const CGFloat kWQDockInnerPadding = 4;
 
 - (void)viewDidLoad
@@ -7928,7 +7929,7 @@ static const CGFloat kWQDockInnerPadding = 4;
 {
     [super viewDidLayoutSubviews];
     if (!_dock) return;
-    CGFloat bottomMargin = MAX(kWQDockSideMargin, self.view.safeAreaInsets.bottom);
+    CGFloat bottomMargin = MAX(kWQDockBottomMargin, self.view.safeAreaInsets.bottom);
     CGRect bounds = self.view.bounds;
     _dock.frame = CGRectMake(kWQDockSideMargin,
                              bounds.size.height - bottomMargin - kWQDockHeight,
