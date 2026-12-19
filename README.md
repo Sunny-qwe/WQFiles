@@ -413,7 +413,7 @@ Log in an issue if you want the cause looked at.
 | **Show Folder Sizes** | Off | Folders, App Data included, show their size, measured in the background with the rows on screen first. Kept for ten minutes; pull down to measure again. Sorting by size uses them once every folder is measured. |
 | **Keep Data Before Restore** | On | Restoring an app or file backup first backs up what's there now, so a failed restore can be undone. Off: that backup is deleted once the restore succeeded. |
 | **Reopen Last Folder** | Off (on for installations from before 0.9.72) | WQ Files starts in the folder you were in, once the startup check has passed. |
-| **Check for Updates** | On | At most twice a day, downloads the public `source.json` from this repository and shows a note on the start screen when a newer version is out. This is the only connection WQ Files makes itself (Wi-Fi Sharing only listens while its screen is open); nothing about the device or its data is sent. Off: WQ Files stays fully offline. |
+| **Check for Updates** | On | At most twice a day, downloads the public `source.json` from this repository and shows a note on the start screen when a newer version is out. Tapping it opens the release page. On a TrollStore install it offers the release's `WQFiles-trollstore.tipa` instead: **Install with TrollStore** (needs URL Scheme turned on in TrollStore's settings, or iOS opens Magnifier) or **Download in Browser** (TrollStore Lite: always the download). This is the only connection WQ Files makes itself (Wi-Fi Sharing only listens while its screen is open); nothing about the device or its data is sent. Off: WQ Files stays fully offline. |
 | **New Design** | On | The start screen with container cards and Home, Apps, Clean and Backups tabs; Settings opens from the gear. Off: the classic design, one list with Containers, Tools and Settings. Takes effect right away. |
 | **App Store Icons** | Off | Fetches app icons from Apple; see [App names and icons](#app-names-and-icons). |
 
@@ -458,7 +458,7 @@ builds a shortcut that cleans the apps you choose, by tap or every night.
 | New Folder | name, folder path | the new path |
 | Delete File or Folder | item path | nothing |
 | Clean App Caches | bundle ID of an app or extension | bytes freed |
-| Clean All App Caches | nothing (every app and extension) | bytes freed |
+| Clean All App Caches | nothing (every app and extension, except those in Settings → Excluded Apps) | bytes freed |
 | Back Up App Data | bundle ID of an app | the backup folder |
 | Back Up App Group | identifier of an App Group | the backup folder |
 | List App Backups | bundle ID of an app, or identifier of an App Group | the backup folders that Restore App Backup takes, newest first |
@@ -817,32 +817,24 @@ hotd0g needs no special entitlement. A build with neither
 | Ad Hoc distribution profile (Feather, ESign and similar sign this way) | 0 | no | iPadOS 27.0.1 | works |
 | Ad Hoc distribution profile | 0 | yes | iPadOS 27.0.1 | works |
 
-iOS 27.3 beta 2+ hasn't been tested this way yet. Only if the
-Log still shows `hotdog: VoiceShortcuts XPC … 4097` after restarting the
-device is it worth trying the Siri entitlement; it has to be in **both** the
-app signature and the provisioning profile:
+If the Log shows `hotdog: VoiceShortcuts XPC … 4097`, the entitlement isn't
+the cause: follow **hotd0g can't connect** under
+[Troubleshooting](#troubleshooting), which is the one current procedure (the
+signer has to keep the bundle ID in `application-identifier` the same as the
+one WQ Files is installed under).
 
-1. Check the profile:
-   `security cms -D -i certificate.mobileprovision | grep -A2 com.apple.developer.siri`
-   It must print `<key>com.apple.developer.siri</key><true/>`.
-2. Add the entitlement when signing. `entitlements-hotd0g.plist` in this
-   repository contains the App Group and Siri; import it in the signer's
-   **Custom Entitlements** options (SideStore, ESign, Feather and similar
-   support this). Keep the Bundle ID matched to the profile.
-3. Install, then open **Settings → Log**. A failed hotd0g line shows
-   `siri=1` when the signature has it.
-4. Carrier: needed on iOS 18 and iOS 27; iOS 15/16/17 reach the folders without
-   one. With iCloud Drive on, hotd0g finds the bookmark itself. Otherwise open
-   **Settings → Troubleshooting → hotd0g Local Setup** and choose any folder
-   under **On My iPhone** once. The folder is bookmarked, not read. On iOS 26/27
-   worse_query already works, so this is optional there — only for hotd0g's
-   faster direct listing.
+Carrier: needed on iOS 18 and iOS 27; iOS 15/16/17 reach the folders without
+one. With iCloud Drive on, hotd0g finds the bookmark itself. Otherwise open
+**Settings → Troubleshooting → hotd0g Local Setup** and choose any folder
+under **On My iPhone** once. The folder is bookmarked, not read. On iOS 26/27
+worse_query already works, so this is optional there — only for hotd0g's
+faster direct listing.
 
 Building locally:
-`WQ_ENTITLEMENTS=entitlements-hotd0g.plist ./build.sh` signs the IPA with the
-App Group and Siri entitlements. A sideloader still has to keep them and use a
-profile that authorizes them. The default `entitlements.plist` is enough for
-both worse_query and hotd0g.
+The default `entitlements.plist` is enough for both worse_query and hotd0g.
+`WQ_ENTITLEMENTS=entitlements-hotd0g.plist ./build.sh` also adds the Siri
+entitlement (a sideloader then has to keep it and use a profile that
+authorizes it); no test so far needed it.
 
 ## Build and signing
 
@@ -858,6 +850,16 @@ The Shortcuts actions are App Intents, which exist in Swift only:
 `appintentsmetadataprocessor` writes the `Metadata.appintents` folder the
 Shortcuts app reads, so the build needs a full Xcode, not only the Command
 Line Tools. The build fails if an action is missing from that metadata.
+
+iOS 27 goes by the SDK the binary names
+([#111](https://github.com/kolbicz/WQFiles/pull/111)). On the iPhone Duo's
+open screen an app built with SDK 26 runs in a phone-sized window with black
+bars, one built with SDK 27.0 still leaves a strip on the right for the status
+bar, and only SDK 27.1 or later fills the screen. Built with an older Xcode,
+`build.sh` therefore stamps SDK 27.1 into the binary after linking
+(`vtool -set-build-version`), keeping the iOS 15.0 minimum; iOS 15 to 18 don't
+read the stamp. With Xcode 27.1 or later nothing is stamped. The build fails if
+the finished binary names an older SDK.
 
 The deployment minimum is iOS 15.0. App Intents (iOS 16) are weak-linked, and
 the Swift object links the toolchain's compatibility libraries for iOS 15. Builds first run the host regression suite,

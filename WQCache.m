@@ -346,7 +346,7 @@ static BOOL WQCacheDeleteCustomFile(WQCacheTargetRecord *record, unsigned long l
     BOOL ok = YES;
     if (fstatat(parent, name, &st, AT_SYMLINK_NOFOLLOW) == 0) {
         if (!S_ISREG(st.st_mode) || st.st_dev != record.device || st.st_ino != record.inode) ok = NO;
-        else if (unlinkat(parent, name, 0) == 0) { if (freed) *freed += (unsigned long long)st.st_size; }
+        else if (unlinkat(parent, name, 0) == 0) { if (freed) *freed += wq_allocated_size(&st); }
         else ok = NO;
     } else ok = errno == ENOENT;
     close(parent);
@@ -1026,7 +1026,7 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
                             if (isFile) {
                                 struct stat fst;
                                 if (lstat(full.fileSystemRepresentation, &fst) == 0 && S_ISREG(fst.st_mode)) {
-                                    bytes = (unsigned long long)fst.st_size;
+                                    bytes = wq_allocated_size(&fst);
                                     state = WQCacheMeasurementKnown;
                                 } else if (errno == ENOENT) state = WQCacheMeasurementMissing;
                             } else {
@@ -1145,7 +1145,7 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
         if (crashState == WQCacheMeasurementLimited || crash > 0) {
             WQCacheItem *logs = [WQCacheItem new];
             logs.name = WQLocalized(@"Crash Logs");
-            NSArray<NSString *> *folders = safeCrashPath ? crashPaths : @[crashPath];
+            NSArray<NSString *> *folders = safeCrashPath ? crashPaths : crashPath ? @[crashPath] : @[];
             logs.targets = folders;
             logs.cacheBytes = crash;
             logs.cacheKnown = crashState != WQCacheMeasurementLimited;
@@ -1514,6 +1514,12 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
         for (WQCacheItem *item in selected) {
             if (cancellation.isCancelled) { cancelled = YES; break; }
             i++;
+            // Excluded after it was selected (Settings → Excluded Apps while
+            // this clean waited): never cleaned.
+            if (!item.crashLogs && wq_app_excluded(item.bundleID)) {
+                wq_log(@"clean: skipping %@, excluded since it was selected", item.name);
+                continue;
+            }
             dispatch_async(dispatch_get_main_queue(), ^{
                 [self setStatus:WQLocalizedFormat(@"Cleaning %lu of %lu: %@", (unsigned long)i, (unsigned long)selected.count, item.name)];
             });

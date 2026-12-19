@@ -96,7 +96,7 @@ require(main, "config.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheD
 # hotd0g: a lost or silent service ends the connection instead of costing a
 # timeout per folder, and a stale connection cannot clear the current one.
 require(hotdog, "id<WQHDVoiceShortcuts> proxy = [connection remoteObjectProxyWithErrorHandler:", "each resolve has its own error handler")
-require(hotdog, "gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();\n        // 4097", "a failed resolve drops the connection")
+require(hotdog, "gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();\n        gHDLastConnectDetail = [@\"connection lost: \" stringByAppendingString:reason];\n        // 4097", "a failed resolve drops the connection")
 require(hotdog, "if ((__bridge const void *)gConnection == identity) {", "invalidation only clears its own connection")
 require(hotdog, "wq_hd_hold_extra(wq_hd_consume_scope(scope), @\"Mobile Documents bootstrap\");", "the bootstrap extension is not leaked")
 require(hotdog, "now - gHDLastCarrierAttempt < kWQHDCarrierSearchRetry", "the automatic carrier search is not repeated every few seconds")
@@ -118,7 +118,7 @@ for name in ("WQSQLiteViewer.m", "WQSQLiteSave.m"):
         raise AssertionError(f"{name}: SQLite text must go through WQSQLiteString (nil for non-UTF-8 bytes)")
 require((ROOT / "WQPlistEditor.m").read_text(), "if (shared && !WQPCountNodes(shared, &budget)) {",
         "the plist editor counts values before making the editable copy")
-require((ROOT / "WQInspector.m").read_text(), "wq_inspector_plain(plist, 0, &budget)", "inspectors get a bounded copy of a plist")
+require((ROOT / "WQInspector.m").read_text(), "wq_inspector_plain(plist, 0, &budget, &deep)", "inspectors get a bounded copy of a plist")
 require(ui, "wq_alert_not_shown(title, message,", "a message that cannot be shown goes to the Log")
 require(main, "- (void)placeFavorites", "Favorites can be placed at the top of the start screen")
 require(main, "CGFloat bottom = wq_content_bottom_inset(self);", "the bottom inset follows the tab bar")
