@@ -25,6 +25,7 @@
 "Backups" = "Copii de rezervă";
 "Log" = "Jurnal";
 "Home" = "Acasă";
+"Home (Apple’s app)" = "Locuință";
 "Loading…" = "Se încarcă…";
 "Open As" = "Deschide ca";
 "Plist Editor" = "Editor plist";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · fără identificator";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · identitatea containerului indisponibilă";
 "text" = "text";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Așteaptă…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ va fi suprascris pe loc. Versiunea actuală este copiată mai întâi în Copii de rezervă.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "Creează o copie a grupului de aplicații";
 "Back up ${bundleID}" = "Creează o copie a datelor aplicației: ${bundleID}";
 "Back up the App Group ${groupID}" = "Creează o copie a grupului de aplicații: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Creează o copie a dosarului grupului de aplicații și returnează dosarul copiei. Unele aplicații păstrează majoritatea datelor într-un grup. Necesită activarea „Permite aplicației Scurtături să modifice fișiere” în configurările WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Creează o copie a dosarelor Documents și Library ale aplicației și returnează dosarul copiei. Necesită activarea „Permite aplicației Scurtături să modifice fișiere” în configurările WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Creează o copie a dosarului grupului de aplicații și returnează dosarul copiei. Unele aplicații păstrează majoritatea datelor într-un grup. Necesită activarea „Permite aplicației Scurtături să citească fișiere + Permite aplicației Scurtături să modifice fișiere” în configurările WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Creează o copie a dosarelor Documents și Library ale aplicației și returnează dosarul copiei. Necesită activarea „Permite aplicației Scurtături să citească fișiere + Permite aplicației Scurtături să modifice fișiere” în configurările WQ Files.";
 "Backup" = "Copie de rezervă";
 "Clean App Caches" = "Curăță memoria cache a aplicației";
 "Clean the caches of ${bundleID}" = "Curăță memoria cache a aplicației: ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "Cale de acces";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Care primitivă de evadare din sandbox ajunge la fișiere. Automat folosește worse_query și recurge la hotd0g; Preferă hotd0g încearcă mai întâi hotd0g; doar worse_query nu îl folosește niciodată. Pe iOS 16/17/18, worse_query nu există, așa că hotd0g este folosit întotdeauna (pe iOS 18 are nevoie de un purtător FileProvider; iOS 16/17 nu au nevoie de niciunul). Acolo unde worse_query funcționează, Preferă hotd0g continuă să folosească worse_query dacă hotd0g nu are purtător, așa că nu cere niciodată un folder.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Care primitivă de evadare din sandbox ajunge la fișiere. Automat folosește worse_query și recurge la hotd0g; Preferă hotd0g încearcă mai întâi hotd0g; doar worse_query nu îl folosește niciodată. Pe iOS 15/16/17/18, worse_query nu există, așa că hotd0g este folosit întotdeauna (pe iOS 18 are nevoie de un purtător FileProvider; iOS 15/16/17 nu au nevoie de niciunul). Acolo unde worse_query funcționează, Preferă hotd0g continuă să folosească worse_query dacă hotd0g nu are purtător, așa că nu cere niciodată un folder.";
 "hotd0g Can't Connect" = "hotd0g nu se poate conecta";
 "%@\n\nSee Log for details." = "%@\n\nConsultați Log pentru detalii.";
 "Using worse_query" = "Se folosește worse_query";
@@ -1357,13 +1357,13 @@
 "Testing hotd0g" = "Se testează hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Se conectează la Siri Shortcuts și se listează folderele aplicațiilor…";
 "Set Up hotd0g Without iCloud" = "Configurați hotd0g fără iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Alegeți orice folder din On My iPhone. WQ Files salvează marcajul său FileProvider pentru hotd0g; folderul în sine nu este citit, copiat sau modificat. Trebuie să repetați acest lucru doar dacă marcajul salvat nu mai funcționează.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Alegeți orice folder din „Pe iPhone-ul meu”. WQ Files salvează marcajul său FileProvider pentru hotd0g; folderul în sine nu este citit, copiat sau modificat. Trebuie să repetați acest lucru doar dacă marcajul salvat nu mai funcționează.";
 "Choose Folder" = "Alegeți folder";
 "Local Setup Failed" = "Configurarea locală a eșuat";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Elementul selectat nu a furnizat un marcaj FileProvider. Alegeți un folder din On My iPhone sau alt furnizor de fișiere. Consultați Log pentru detalii.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Elementul selectat nu a furnizat un marcaj FileProvider. Alegeți un folder din „Pe iPhone-ul meu” sau alt furnizor de fișiere. Consultați Log pentru detalii.";
 "hotd0g Still Can't Connect" = "hotd0g încă nu se poate conecta";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Purtătorul este salvat, dar hotd0g nu a putut lista un folder: %@\n\nConsultați Log pentru detalii.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configurare locală hotd0g: pe iOS 18 și iOS 27, hotd0g are nevoie de un marcaj FileProvider; iOS 16/17 nu au nevoie de niciunul. Cu iCloud Drive dezactivat, alegeți o dată un folder din On My iPhone; folderul selectat nu este citit. Acolo unde worse_query funcționează deja, acest pas este opțional — doar pentru listarea directă mai rapidă a hotd0g. Pe iOS 18 și iOS 27.3 corectat, WQ Files listează folderele aplicațiilor prin hotd0g în loc să scaneze toate fișierele.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configurare locală hotd0g: pe iOS 18 și iOS 27, hotd0g are nevoie de un marcaj FileProvider; iOS 15/16/17 nu au nevoie de niciunul. Cu iCloud Drive dezactivat, alegeți o dată un folder din „Pe iPhone-ul meu”; folderul selectat nu este citit. Acolo unde worse_query funcționează deja, acest pas este opțional — doar pentru listarea directă mai rapidă a hotd0g. Pe iOS 18 și iOS 27.3 corectat, WQ Files listează folderele aplicațiilor prin hotd0g în loc să scaneze toate fișierele.";
 "%@. The previous data was put back.%@" = "%@. Datele anterioare au fost readuse.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, iar readucerea datelor anterioare a eșuat și ea (%@). Acestea se află în copia de siguranță %@; consultați Jurnalul.%@";
 "%@ Some selected backups may still exist." = "%@ Este posibil ca unele copii de siguranță selectate să existe în continuare.";
@@ -1379,8 +1379,8 @@
 "Flow" = "Flux";
 "Minimal" = "Minimalist";
 "WQ Files requires iOS 15 or later." = "WQ Files necesită iOS 15 sau o versiune ulterioară.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "niciun purtător FileProvider; alegeți un folder din On My iPhone în configurarea locală hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "niciun purtător FileProvider, iar ruta simplă a marcajului este refuzată pe această versiune de iOS; alegeți un folder din On My iPhone în configurarea locală hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "niciun purtător FileProvider; alegeți un folder din „Pe iPhone-ul meu” în configurarea locală hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "niciun purtător FileProvider, iar ruta simplă a marcajului este refuzată pe această versiune de iOS; alegeți un folder din „Pe iPhone-ul meu” în configurarea locală hotd0g";
 "failed" = "eșuat";
 
 /* media errors */
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu linkuri sau fișiere speciale nu sunt în ZIP; un ZIP nu le poate conține.";
 "%@ (%lu items left out)" = "%@ (%lu elemente omise)";
 "The property list was too large to pass to the script whole; it saw part of it." = "Lista de proprietăți era prea mare pentru a fi transmisă întreagă scriptului; acesta a văzut doar o parte.";
+"No folder needed" = "Nu este necesar un dosar";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "Nu se poate alege un dosar";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "iOS a refuzat să deschidă selectorul de dosare: instrumentul care a instalat WQ Files schimbă modul în care sunt alese fișierele, iar această schimbare nu funcționează pentru dosare. Instalează WQ Files fără acea opțiune de import al fișierelor sau, în LiveContainer, activează Fix File Import.";
+"%@ was removed from the Cache Cleaner" = "%@ a fost eliminat din Curățare cache";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "Doar citire: XML ar rotunji datele la secundă. Editați-l în editorul plist.";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "Neșters: %@ conține modificări ale bazei de date SQLite %@ care nu sunt încă în ea. Ștergeți în schimb %@: fișierele ei se șterg și se restaurează împreună.";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "%@ a fost șters, dar %@ din aceeași bază de date SQLite nu a putut fi șters: %@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "Neimportat: %@ ar deveni parte din baza de date SQLite %@ care este deja aici. Importați-l împreună cu baza lui de date.";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "Neînlocuit: %@ conține modificări ale bazei de date SQLite %@ care nu sunt încă în ea și ar fi aplicate fișierului importat. Ștergeți mai întâi %@ (fișierele ei se șterg împreună), apoi importați.";
+"%@ appeared after the scan" = "%@ a apărut după scanare";
+"%@ changed after the scan" = "%@ s-a schimbat după scanare";
+"%@ no longer has the scanned container identity" = "%@ nu mai are identitatea containerului scanat";
+"%@ has unsafe path ancestry" = "%@ are o cale părinte nesigură";
+"identity changed" = "identitate schimbată";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "„%@” se află în %@, pe care Curățare cache îl golește deja pentru fiecare aplicație.";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "„%@” se suprapune cu %@, care este deja în Curățare cache pentru %@. Eliminați-l mai întâi ca să adăugați acesta.";
+"Windows" = "Ferestre";
+"New Window" = "Fereastră nouă";
+"Open in New Window" = "Deschide într-o fereastră nouă";
+"Close Window" = "Închide fereastra";
+"Close Other Windows" = "Închide celelalte ferestre";
+"Too Many Windows" = "Prea multe ferestre";
+"You can have up to %lu windows. Close one to open another." = "Puteți avea cel mult %lu ferestre. Închideți una pentru a deschide alta.";
+"Windows with unsaved changes stay open." = "Ferestrele cu modificări nesalvate rămân deschise.";
+"Restore Windows" = "Restaurează ferestrele";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Restaurează ferestrele: toate ferestrele deschise revin când WQ Files pornește din nou. Când este dezactivat, revine doar fereastra din față și doar cu „Redeschide ultimul dosar”.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "Neimportat: %@ a rămas aici de la o bază de date SQLite anterioară numită %@, iar SQLite l-ar citi ca parte a fișierului importat. Importă fișierul sub alt nume.";
+"Edit Order…" = "Modifică ordinea…";

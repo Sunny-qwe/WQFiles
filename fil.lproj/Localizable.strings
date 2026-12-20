@@ -25,6 +25,7 @@
 "Backups" = "Mga Backup";
 "Log" = "Talaan";
 "Home" = "Tahanan";
+"Home (Apple’s app)" = "Home";
 "Loading…" = "Naglo-load…";
 "Open As" = "Buksan Bilang";
 "Plist Editor" = "Editor ng Plist";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · walang identifier";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · hindi available ang identity ng container";
 "text" = "teksto";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Mangyaring maghintay…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "Mapapatungan ang %@ sa kasalukuyang lokasyon. Iba-backup muna sa Mga Backup ang kasalukuyang bersyon.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "I-backup ang grupo ng app";
 "Back up ${bundleID}" = "I-backup ang data ng app: ${bundleID}";
 "Back up the App Group ${groupID}" = "I-backup ang grupo ng app: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang folder ng grupo ng app at ibinabalik ang folder ng backup. Sa grupo iniimbak ng ilang app ang karamihan ng data nila. Kailangang i-on ang “Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang Documents at Library ng app at ibinabalik ang folder ng backup. Kailangang i-on ang “Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang folder ng grupo ng app at ibinabalik ang folder ng backup. Sa grupo iniimbak ng ilang app ang karamihan ng data nila. Kailangang i-on ang “Payagan ang Shortcuts na Basahin ang mga File + Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang Documents at Library ng app at ibinabalik ang folder ng backup. Kailangang i-on ang “Payagan ang Shortcuts na Basahin ang mga File + Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
 "Backup" = "Backup";
 "Clean App Caches" = "Linisin ang cache ng app";
 "Clean the caches of ${bundleID}" = "Linisin ang cache ng app: ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "Paraan ng Access";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Aling primitive ng paglabas sa sandbox ang nakakaabot sa mga file. Gumagamit ang Automatic ng worse_query at bumabalik sa hotd0g; sinusubukan ng Prefer hotd0g ang hotd0g muna; hindi kailanman ginagamit ng worse_query only ito. Sa iOS 16/17/18, wala ang worse_query, kaya palaging ginagamit ang hotd0g (sa iOS 18 kailangan nito ng FileProvider carrier; hindi kailangan ng iOS 16/17). Kung saan gumagana ang worse_query, patuloy na ginagamit ng Prefer hotd0g ang worse_query kung walang carrier ang hotd0g, kaya hindi ito kailanman humihingi ng folder.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Aling primitive ng paglabas sa sandbox ang nakakaabot sa mga file. Gumagamit ang Automatic ng worse_query at bumabalik sa hotd0g; sinusubukan ng Prefer hotd0g ang hotd0g muna; hindi kailanman ginagamit ng worse_query only ito. Sa iOS 15/16/17/18, wala ang worse_query, kaya palaging ginagamit ang hotd0g (sa iOS 18 kailangan nito ng FileProvider carrier; hindi kailangan ng iOS 15/16/17). Kung saan gumagana ang worse_query, patuloy na ginagamit ng Prefer hotd0g ang worse_query kung walang carrier ang hotd0g, kaya hindi ito kailanman humihingi ng folder.";
 "hotd0g Can't Connect" = "Hindi Makakonekta ang hotd0g";
 "%@\n\nSee Log for details." = "%@\n\nTingnan ang Log para sa mga detalye.";
 "Using worse_query" = "Ginagamit ang worse_query";
@@ -1363,7 +1363,7 @@
 "The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Hindi nagbigay ng FileProvider bookmark ang napiling item. Pumili ng folder sa ilalim ng On My iPhone o ibang file provider. Tingnan ang Log para sa mga detalye.";
 "hotd0g Still Can't Connect" = "Hindi Pa Rin Makakonekta ang hotd0g";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Na-save na ang carrier, pero hindi mailista ng hotd0g ang isang folder: %@\n\nTingnan ang Log para sa mga detalye.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokal na Setup ng hotd0g: sa iOS 18 at iOS 27 kailangan ng hotd0g ang FileProvider bookmark; hindi kailangan ng iOS 16/17. Kapag naka-off ang iCloud Drive, pumili ng folder sa ilalim ng On My iPhone nang isang beses; hindi binabasa ang napiling folder. Kung saan gumagana na ang worse_query, opsyonal ito — para lang sa mas mabilis na direktang paglista ng hotd0g. Sa iOS 18 at naka-patch na iOS 27.3, inililista ng WQ Files ang mga folder ng app sa pamamagitan ng hotd0g sa halip na i-scan ang lahat ng file.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokal na Setup ng hotd0g: sa iOS 18 at iOS 27 kailangan ng hotd0g ang FileProvider bookmark; hindi kailangan ng iOS 15/16/17. Kapag naka-off ang iCloud Drive, pumili ng folder sa ilalim ng On My iPhone nang isang beses; hindi binabasa ang napiling folder. Kung saan gumagana na ang worse_query, opsyonal ito — para lang sa mas mabilis na direktang paglista ng hotd0g. Sa iOS 18 at naka-patch na iOS 27.3, inililista ng WQ Files ang mga folder ng app sa pamamagitan ng hotd0g sa halip na i-scan ang lahat ng file.";
 "%@. The previous data was put back.%@" = "%@. Naibalik ang dating data.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, at nabigo rin ang pagbabalik ng dating data (%@). Nasa backup %@ ito; tingnan ang Talaan.%@";
 "%@ Some selected backups may still exist." = "%@ Maaaring may mga napiling backup pang natitira.";
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu link o espesyal na file ang wala sa ZIP; hindi kayang hawakan ng ZIP ang mga ito.";
 "%@ (%lu items left out)" = "%@ (%lu item ang hindi isinama)";
 "The property list was too large to pass to the script whole; it saw part of it." = "Masyadong malaki ang property list para ibigay nang buo sa script; bahagi lang nito ang nakita.";
+"No folder needed" = "Hindi kailangan ng folder";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "Hindi makapili ng folder";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "Tumanggi ang iOS na buksan ang folder picker: binabago ng tool na nag-install ng WQ Files kung paano pinipili ang mga file, at hindi gumagana ang pagbabagong iyon sa mga folder. I-install ang WQ Files nang walang ganoong opsyon sa pag-import ng file, o sa LiveContainer, i-on ang Fix File Import.";
+"%@ was removed from the Cache Cleaner" = "Inalis ang %@ sa Cache Cleaner";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "Basahin lang: ira-round ng XML ang mga petsa nito sa segundo. I-edit ito sa plist editor.";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "Hindi binura: may hawak ang %@ na mga pagbabago ng SQLite database na %@ na wala pa rito. Burahin na lang ang %@: sabay na binubura at ibinabalik ang mga file nito.";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "Nabura ang %@, pero hindi nabura ang %@ ng parehong SQLite database: %@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "Hindi na-import: magiging bahagi ang %@ ng SQLite database na %@ na narito na. I-import ito kasama ang database nito.";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "Hindi pinalitan: may hawak ang %@ na mga pagbabago ng SQLite database na %@ na wala pa rito, at ilalapat ang mga iyon sa na-import na file. Burahin muna ang %@ (sabay na binubura ang mga file nito), saka mag-import.";
+"%@ appeared after the scan" = "lumitaw ang %@ pagkatapos ng scan";
+"%@ changed after the scan" = "nagbago ang %@ pagkatapos ng scan";
+"%@ no longer has the scanned container identity" = "wala na sa %@ ang na-scan na identity ng container";
+"%@ has unsafe path ancestry" = "may hindi ligtas na parent path ang %@";
+"identity changed" = "nagbago ang identity";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "Nasa loob ng %2$@ ang “%1$@”, na inaalisan na ng laman ng Cache Cleaner sa bawat app.";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "Nagsasapaw ang “%1$@” at %2$@, na nasa Cache Cleaner na para sa %3$@. Alisin muna iyon para maidagdag ito.";
+"Windows" = "Mga Window";
+"New Window" = "Bagong Window";
+"Open in New Window" = "Buksan sa Bagong Window";
+"Close Window" = "Isara ang Window";
+"Close Other Windows" = "Isara ang Ibang Window";
+"Too Many Windows" = "Masyadong Maraming Window";
+"You can have up to %lu windows. Close one to open another." = "Hanggang %lu window ang puwede mong buksan. Magsara ng isa para magbukas ng iba.";
+"Windows with unsaved changes stay open." = "Mananatiling bukas ang mga window na may hindi na-save na pagbabago.";
+"Restore Windows" = "Ibalik ang mga Window";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Ibalik ang mga Window: babalik ang lahat ng nakabukas na window kapag muling binuksan ang WQ Files. Kapag naka-off, ang window lang sa harap ang babalik, at kapag naka-on lang ang Muling Buksan ang Huling Folder.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "Hindi na-import: naiwan dito ang %@ mula sa naunang SQLite database na %@, at babasahin ito ng SQLite bilang bahagi ng ini-import na file. I-import ang file sa ibang pangalan.";
+"Edit Order…" = "I-edit ang Pagkakasunod…";

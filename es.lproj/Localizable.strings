@@ -25,6 +25,7 @@
 "Backups" = "Copias de seguridad";
 "Log" = "Log";
 "Home" = "Inicio";
+"Home (Apple’s app)" = "Casa";
 "Loading…" = "Cargando…";
 "Open As" = "Abrir como";
 "Plist Editor" = "Editor de plist";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · sin identificador";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · identidad del contenedor no disponible";
 "text" = "texto";
-"Home.Button" = "Inicio";
 "Please wait…" = "Espera…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ se sobrescribirá directamente. Primero se hará una copia de seguridad de la versión actual en “Copias de seguridad”.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "Respaldar un grupo de apps";
 "Back up ${bundleID}" = "Respaldar los datos de una app: ${bundleID}";
 "Back up the App Group ${groupID}" = "Respaldar un grupo de apps: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de la carpeta del grupo de apps y devuelve la carpeta de respaldo. Algunas apps guardan la mayor parte de sus datos en un grupo. Requiere activar «Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de Documents y Library de una app y devuelve la carpeta de respaldo. Requiere activar «Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de la carpeta del grupo de apps y devuelve la carpeta de respaldo. Algunas apps guardan la mayor parte de sus datos en un grupo. Requiere activar «Permitir que Atajos lea archivos + Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de Documents y Library de una app y devuelve la carpeta de respaldo. Requiere activar «Permitir que Atajos lea archivos + Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
 "Backup" = "Copia de seguridad";
 "Clean App Caches" = "Limpiar la caché de una app";
 "Clean the caches of ${bundleID}" = "Limpiar la caché de una app: ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "Vía de acceso";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Qué primitiva de evasión del sandbox llega a los archivos. Automático usa worse_query y recurre a hotd0g; Preferir hotd0g prueba primero hotd0g; solo worse_query nunca lo usa. En iOS 16/17/18 worse_query no existe, así que hotd0g se usa siempre (en iOS 18 necesita un portador de FileProvider; iOS 16/17 no necesitan ninguno). Donde worse_query funciona, Preferir hotd0g sigue usando worse_query si hotd0g no tiene portador, de modo que nunca pide una carpeta.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Qué primitiva de evasión del sandbox llega a los archivos. Automático usa worse_query y recurre a hotd0g; Preferir hotd0g prueba primero hotd0g; solo worse_query nunca lo usa. En iOS 15/16/17/18 worse_query no existe, así que hotd0g se usa siempre (en iOS 18 necesita un portador de FileProvider; iOS 15/16/17 no necesitan ninguno). Donde worse_query funciona, Preferir hotd0g sigue usando worse_query si hotd0g no tiene portador, de modo que nunca pide una carpeta.";
 "hotd0g Can't Connect" = "hotd0g no puede conectarse";
 "%@\n\nSee Log for details." = "%@\n\nConsulta Log para más detalles.";
 "Using worse_query" = "Usando worse_query";
@@ -1357,13 +1357,13 @@
 "Testing hotd0g" = "Probando hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Conectando con Siri Shortcuts y listando las carpetas de apps…";
 "Set Up hotd0g Without iCloud" = "Configurar hotd0g sin iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Elige cualquier carpeta dentro de On My iPhone. WQ Files guarda su marcador de FileProvider para hotd0g; la carpeta en sí no se lee, copia ni modifica. Solo tendrás que repetir esta operación si el marcador guardado deja de funcionar.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Elige cualquier carpeta dentro de «En mi iPhone». WQ Files guarda su marcador de FileProvider para hotd0g; la carpeta en sí no se lee, copia ni modifica. Solo tendrás que repetir esta operación si el marcador guardado deja de funcionar.";
 "Choose Folder" = "Elegir carpeta";
 "Local Setup Failed" = "Error en la configuración local";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "El elemento seleccionado no proporcionó un marcador de FileProvider. Elige una carpeta dentro de On My iPhone u otro proveedor de archivos. Consulta Log para más detalles.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "El elemento seleccionado no proporcionó un marcador de FileProvider. Elige una carpeta dentro de «En mi iPhone» u otro proveedor de archivos. Consulta Log para más detalles.";
 "hotd0g Still Can't Connect" = "hotd0g sigue sin poder conectarse";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "El portador está guardado, pero hotd0g no pudo listar una carpeta: %@\n\nConsulta Log para más detalles.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configuración local de hotd0g: en iOS 18 e iOS 27 hotd0g necesita un marcador de FileProvider; iOS 16/17 no necesitan ninguno. Si iCloud Drive está desactivado, elige una vez una carpeta dentro de On My iPhone; la carpeta seleccionada no se lee. Donde worse_query ya funciona, esto es opcional — solo para la lista directa más rápida de hotd0g. En iOS 18 y iOS 27.3 parcheado, WQ Files lista las carpetas de apps a través de hotd0g en lugar de escanear todos los archivos.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configuración local de hotd0g: en iOS 18 e iOS 27 hotd0g necesita un marcador de FileProvider; iOS 15/16/17 no necesitan ninguno. Si iCloud Drive está desactivado, elige una vez una carpeta dentro de «En mi iPhone»; la carpeta seleccionada no se lee. Donde worse_query ya funciona, esto es opcional — solo para la lista directa más rápida de hotd0g. En iOS 18 y iOS 27.3 parcheado, WQ Files lista las carpetas de apps a través de hotd0g en lugar de escanear todos los archivos.";
 "%@. The previous data was put back.%@" = "%@. Se han restaurado los datos anteriores.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, y restaurar los datos anteriores también falló (%@). Están en la copia de seguridad %@; consulta el Log.%@";
 "%@ Some selected backups may still exist." = "%@ Es posible que aún existan algunas copias de seguridad seleccionadas.";
@@ -1379,8 +1379,8 @@
 "Flow" = "Flujo";
 "Minimal" = "Mínimo";
 "WQ Files requires iOS 15 or later." = "WQ Files requiere iOS 15 o posterior.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider; elige una carpeta dentro de On My iPhone en la configuración local de hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider y la ruta del marcador simple se rechaza en esta versión de iOS; elige una carpeta dentro de On My iPhone en la configuración local de hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider; elige una carpeta dentro de «En mi iPhone» en la configuración local de hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider y la ruta del marcador simple se rechaza en esta versión de iOS; elige una carpeta dentro de «En mi iPhone» en la configuración local de hotd0g";
 "failed" = "error";
 
 /* media errors */
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu enlaces o archivos especiales no están en el ZIP; un ZIP no puede contenerlos.";
 "%@ (%lu items left out)" = "%@ (%lu elementos omitidos)";
 "The property list was too large to pass to the script whole; it saw part of it." = "La lista de propiedades era demasiado grande para pasarla entera al script; solo vio una parte.";
+"No folder needed" = "No se necesita carpeta";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "No se puede elegir una carpeta";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "iOS se negó a abrir el selector de carpetas: la herramienta que instaló WQ Files cambia cómo se eligen los archivos, y ese cambio no funciona con carpetas. Instala WQ Files sin esa opción de importación de archivos o, en LiveContainer, activa Fix File Import.";
+"%@ was removed from the Cache Cleaner" = "%@ se quitó del limpiador de caché";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "Solo lectura: el XML redondearía sus fechas al segundo. Edítalo en el editor de plist.";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "No eliminado: %@ contiene cambios de la base de datos SQLite %@ que aún no están en ella. Elimina %@ en su lugar: sus archivos se eliminan y restauran juntos.";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "%@ se eliminó, pero %@ de la misma base de datos SQLite no se pudo eliminar: %@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "No importado: %@ pasaría a formar parte de la base de datos SQLite %@ que ya está aquí. Impórtalo junto con su base de datos.";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "No reemplazado: %@ contiene cambios de la base de datos SQLite %@ que aún no están en ella, y se aplicarían al archivo importado. Elimina primero %@ (sus archivos se eliminan juntos) y luego importa.";
+"%@ appeared after the scan" = "%@ apareció después del análisis";
+"%@ changed after the scan" = "%@ cambió después del análisis";
+"%@ no longer has the scanned container identity" = "%@ ya no tiene la identidad de contenedor analizada";
+"%@ has unsafe path ancestry" = "%@ tiene una ruta superior no segura";
+"identity changed" = "identidad cambiada";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "«%@» está dentro de %@, que el limpiador de caché ya vacía en todas las apps.";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "«%@» se solapa con %@, que ya está en el limpiador de caché para %@. Quítalo primero para añadir este.";
+"Windows" = "Ventanas";
+"New Window" = "Nueva ventana";
+"Open in New Window" = "Abrir en una ventana nueva";
+"Close Window" = "Cerrar ventana";
+"Close Other Windows" = "Cerrar las demás ventanas";
+"Too Many Windows" = "Demasiadas ventanas";
+"You can have up to %lu windows. Close one to open another." = "Puedes tener hasta %lu ventanas. Cierra una para abrir otra.";
+"Windows with unsaved changes stay open." = "Las ventanas con cambios sin guardar siguen abiertas.";
+"Restore Windows" = "Restaurar ventanas";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Restaurar ventanas: todas las ventanas abiertas vuelven cuando WQ Files se abre de nuevo. Si está desactivado, solo vuelve la ventana del frente, y solo con «Reabrir la última carpeta».";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "No importado: %@ quedó aquí de una base de datos SQLite anterior llamada %@, y SQLite lo leería como parte del archivo importado. Importa el archivo con otro nombre.";
+"Edit Order…" = "Cambiar orden…";

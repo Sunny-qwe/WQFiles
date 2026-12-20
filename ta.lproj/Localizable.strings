@@ -25,6 +25,7 @@
 "Backups" = "காப்புப்பிரதிகள்";
 "Log" = "பதிவு";
 "Home" = "முகப்பு";
+"Home (Apple’s app)" = "Home";
 "Loading…" = "ஏற்றப்படுகிறது…";
 "Open As" = "இவ்வாறு திற";
 "Plist Editor" = "Plist திருத்தி";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · அடையாளங்காட்டி இல்லை";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · container அடையாளம் கிடைக்கவில்லை";
 "text" = "உரை";
-"Home.Button" = "Home.Button";
 "Please wait…" = "காத்திருக்கவும்…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ அதே இடத்தில் மேலெழுதப்படும். முதலில் தற்போதைய பதிப்பு Backups-இல் காப்புப்பிரதி எடுக்கப்படும்.";
 "%@, %@" = "%@, %@";
@@ -1089,7 +1089,7 @@
 "From the inspector in %@. Tap a value to copy it." = "%@ இல் உள்ள ஆய்வியிலிருந்து. மதிப்பை நகலெடுக்க அதைத் தட்டவும்.";
 "Inspectors" = "ஆய்விகள்";
 "No Custom Inspectors" = "தனிப்பயன் ஆய்விகள் இல்லை";
-"No inspector is set up for .%@ files. Use one anyway?" = " .%@ கோப்புகளுக்கு ஆய்வி அமைக்கப்படவில்லை. இருந்தாலும் ஒன்றைப் பயன்படுத்தவா?";
+"No inspector is set up for .%@ files. Use one anyway?" = ".%@ கோப்புகளுக்கு ஆய்வி அமைக்கப்படவில்லை. இருந்தாலும் ஒன்றைப் பயன்படுத்தவா?";
 "Open Inspectors Folder" = "ஆய்விகள் கோப்புறையைத் திற";
 "Row %lu of section %lu is not an object." = "பிரிவு %lu இன் வரிசை %lu ஒரு object அல்ல.";
 "Running the inspector…" = "ஆய்வியை இயக்குகிறது…";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "செயலிக் குழுவைக் காப்புப் பிரதி எடு";
 "Back up ${bundleID}" = "செயலித் தரவைக் காப்புப் பிரதி எடு: ${bundleID}";
 "Back up the App Group ${groupID}" = "செயலிக் குழுவைக் காப்புப் பிரதி எடு: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "செயலிக் குழுவின் கோப்புறையைக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. சில செயலிகள் பெரும்பாலான தரவைக் குழுவில் வைத்திருக்கும். WQ Files அமைப்புகளில் “கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "செயலியின் Documents மற்றும் Library ஐக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. WQ Files அமைப்புகளில் “கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "செயலிக் குழுவின் கோப்புறையைக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. சில செயலிகள் பெரும்பாலான தரவைக் குழுவில் வைத்திருக்கும். WQ Files அமைப்புகளில் “கோப்புகளைப் படிக்க Shortcuts-ஐ அனுமதி + கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "செயலியின் Documents மற்றும் Library ஐக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. WQ Files அமைப்புகளில் “கோப்புகளைப் படிக்க Shortcuts-ஐ அனுமதி + கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
 "Backup" = "காப்புப் பிரதி";
 "Clean App Caches" = "செயலியின் தற்காலிகச் சேமிப்பை அழி";
 "Clean the caches of ${bundleID}" = "செயலியின் தற்காலிகச் சேமிப்பை அழி: ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "அணுகல் வழி";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "எந்த சாண்ட்பாக்ஸ்-தப்பிப்பு அடிப்படை முறை கோப்புகளை அடைகிறது. தானியங்கி worse_query-ஐப் பயன்படுத்தி hotd0g-க்கு திரும்புகிறது; hotd0g விருப்பம் முதலில் hotd0g-ஐ முயல்கிறது; worse_query மட்டும் அதை ஒருபோதும் பயன்படுத்தாது. iOS 16/17/18-இல் worse_query இல்லை, எனவே எப்போதும் hotd0g பயன்படுத்தப்படுகிறது (iOS 18-இல் அதற்கு FileProvider கேரியர் தேவை; iOS 16/17-க்கு எதுவும் தேவையில்லை). worse_query வேலை செய்யும் இடத்தில், hotd0g-க்கு கேரியர் இல்லாவிட்டால் hotd0g விருப்பம் worse_query-ஐப் பயன்படுத்துவதைத் தொடர்கிறது, எனவே அது ஒருபோதும் கோப்புறையைக் கேட்காது.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "எந்த சாண்ட்பாக்ஸ்-தப்பிப்பு அடிப்படை முறை கோப்புகளை அடைகிறது. தானியங்கி worse_query-ஐப் பயன்படுத்தி hotd0g-க்கு திரும்புகிறது; hotd0g விருப்பம் முதலில் hotd0g-ஐ முயல்கிறது; worse_query மட்டும் அதை ஒருபோதும் பயன்படுத்தாது. iOS 15/16/17/18-இல் worse_query இல்லை, எனவே எப்போதும் hotd0g பயன்படுத்தப்படுகிறது (iOS 18-இல் அதற்கு FileProvider கேரியர் தேவை; iOS 15/16/17-க்கு எதுவும் தேவையில்லை). worse_query வேலை செய்யும் இடத்தில், hotd0g-க்கு கேரியர் இல்லாவிட்டால் hotd0g விருப்பம் worse_query-ஐப் பயன்படுத்துவதைத் தொடர்கிறது, எனவே அது ஒருபோதும் கோப்புறையைக் கேட்காது.";
 "hotd0g Can't Connect" = "hotd0g இணைக்க முடியவில்லை";
 "%@\n\nSee Log for details." = "%@\n\nவிவரங்களுக்கு Log பார்க்கவும்.";
 "Using worse_query" = "worse_query பயன்படுத்தப்படுகிறது";
@@ -1357,13 +1357,13 @@
 "Testing hotd0g" = "hotd0g சோதிக்கப்படுகிறது";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts-உடன் இணைந்து ஆப் கோப்புறைகளைப் பட்டியலிடுகிறது…";
 "Set Up hotd0g Without iCloud" = "iCloud இல்லாமல் hotd0g அமைக்கவும்";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone-இன் கீழ் எந்தக் கோப்புறையையும் தேர்ந்தெடுக்கவும். WQ Files hotd0g-க்கான அதன் FileProvider புக்மார்க்கைச் சேமிக்கிறது; கோப்புறை படிக்கப்படவோ நகலெடுக்கப்படவோ மாற்றப்படவோ இல்லை. சேமிக்கப்பட்ட புக்மார்க் வேலை செய்வதை நிறுத்தினால் மட்டுமே இதை மீண்டும் செய்ய வேண்டும்.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "“எனது iPhone-இல்”-இன் கீழ் எந்தக் கோப்புறையையும் தேர்ந்தெடுக்கவும். WQ Files hotd0g-க்கான அதன் FileProvider புக்மார்க்கைச் சேமிக்கிறது; கோப்புறை படிக்கப்படவோ நகலெடுக்கப்படவோ மாற்றப்படவோ இல்லை. சேமிக்கப்பட்ட புக்மார்க் வேலை செய்வதை நிறுத்தினால் மட்டுமே இதை மீண்டும் செய்ய வேண்டும்.";
 "Choose Folder" = "கோப்புறையைத் தேர்ந்தெடு";
 "Local Setup Failed" = "உள்ளூர் அமைப்பு தோல்வியடைந்தது";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "தேர்ந்தெடுத்த உருப்படி FileProvider புக்மார்க்கை வழங்கவில்லை. On My iPhone அல்லது வேறு கோப்பு வழங்குநரின் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும். விவரங்களுக்கு Log பார்க்கவும்.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "தேர்ந்தெடுத்த உருப்படி FileProvider புக்மார்க்கை வழங்கவில்லை. “எனது iPhone-இல்” அல்லது வேறு கோப்பு வழங்குநரின் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும். விவரங்களுக்கு Log பார்க்கவும்.";
 "hotd0g Still Can't Connect" = "hotd0g இன்னும் இணைக்க முடியவில்லை";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "கேரியர் சேமிக்கப்பட்டது, ஆனால் hotd0g ஒரு கோப்புறையைப் பட்டியலிட முடியவில்லை: %@\n\nவிவரங்களுக்கு Log பார்க்கவும்.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g உள்ளூர் அமைவு: iOS 18 மற்றும் iOS 27-இல் hotd0g-க்கு FileProvider புக்மார்க் தேவை; iOS 16/17-க்கு எதுவும் தேவையில்லை. iCloud Drive அணைக்கப்பட்டிருந்தால், ஒருமுறை On My iPhone-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்; தேர்ந்தெடுத்த கோப்புறை படிக்கப்படுவதில்லை. worse_query ஏற்கனவே வேலை செய்யும் இடத்தில், இது விருப்பமானது — hotd0g-இன் விரைவான நேரடிப் பட்டியலுக்கு மட்டுமே. iOS 18 மற்றும் இணைப்பு செய்யப்பட்ட iOS 27.3-இல், WQ Files எல்லாக் கோப்புகளையும் ஸ்கேன் செய்வதற்குப் பதிலாக hotd0g வழியாக ஆப் கோப்புறைகளைப் பட்டியலிடுகிறது.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g உள்ளூர் அமைவு: iOS 18 மற்றும் iOS 27-இல் hotd0g-க்கு FileProvider புக்மார்க் தேவை; iOS 15/16/17-க்கு எதுவும் தேவையில்லை. iCloud Drive அணைக்கப்பட்டிருந்தால், ஒருமுறை “எனது iPhone-இல்”-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்; தேர்ந்தெடுத்த கோப்புறை படிக்கப்படுவதில்லை. worse_query ஏற்கனவே வேலை செய்யும் இடத்தில், இது விருப்பமானது — hotd0g-இன் விரைவான நேரடிப் பட்டியலுக்கு மட்டுமே. iOS 18 மற்றும் இணைப்பு செய்யப்பட்ட iOS 27.3-இல், WQ Files எல்லாக் கோப்புகளையும் ஸ்கேன் செய்வதற்குப் பதிலாக hotd0g வழியாக ஆப் கோப்புறைகளைப் பட்டியலிடுகிறது.";
 "%@. The previous data was put back.%@" = "%@. முந்தைய தரவு மீண்டும் வைக்கப்பட்டது.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, மேலும் முந்தைய தரவை மீண்டும் வைப்பதும் தோல்வியடைந்தது (%@). அது காப்புநகல் %@-இல் உள்ளது; பதிவைப் பார்க்கவும்.%@";
 "%@ Some selected backups may still exist." = "%@ தேர்ந்தெடுத்த சில காப்புநகல்கள் இன்னும் இருக்கக்கூடும்.";
@@ -1379,8 +1379,8 @@
 "Flow" = "பாய்வு";
 "Minimal" = "குறைந்தபட்ச";
 "WQ Files requires iOS 15 or later." = "WQ Files-க்கு iOS 15 அல்லது அதற்குப் பிந்தையது தேவை.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை; hotd0g Local Setup-இல் On My iPhone-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை, மேலும் இந்த iOS பதிப்பில் சாதாரண புக்மார்க் வழி நிராகரிக்கப்படுகிறது; hotd0g Local Setup-இல் On My iPhone-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை; hotd0g Local Setup-இல் “எனது iPhone-இல்”-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை, மேலும் இந்த iOS பதிப்பில் சாதாரண புக்மார்க் வழி நிராகரிக்கப்படுகிறது; hotd0g Local Setup-இல் “எனது iPhone-இல்”-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
 "failed" = "தோல்வி";
 
 /* media errors */
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu இணைப்புகள் அல்லது சிறப்புக் கோப்புகள் ZIP-இல் இல்லை; ZIP அவற்றை வைத்திருக்க முடியாது.";
 "%@ (%lu items left out)" = "%@ (%lu உருப்படிகள் விடுபட்டன)";
 "The property list was too large to pass to the script whole; it saw part of it." = "பண்புப் பட்டியல் ஸ்கிரிப்டுக்கு முழுமையாகக் கொடுக்க மிகப் பெரியதாக இருந்தது; அது ஒரு பகுதியை மட்டுமே பார்த்தது.";
+"No folder needed" = "கோப்புறை தேவையில்லை";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "கோப்புறையைத் தேர்வுசெய்ய முடியவில்லை";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "கோப்புறை தேர்வியைத் திறக்க iOS மறுத்தது: WQ Files-ஐ நிறுவிய கருவி கோப்புகள் தேர்வுசெய்யப்படும் முறையை மாற்றுகிறது, அந்த மாற்றம் கோப்புறைகளுக்கு வேலை செய்யாது. அந்தக் கோப்பு இறக்குமதி விருப்பம் இல்லாமல் WQ Files-ஐ நிறுவவும், அல்லது LiveContainer-இல் Fix File Import-ஐ இயக்கவும்.";
+"%@ was removed from the Cache Cleaner" = "%@ Cache Cleaner-இலிருந்து அகற்றப்பட்டது";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "படிக்க மட்டும்: XML இதன் தேதிகளை விநாடிக்கு முழுமையாக்கும். plist எடிட்டரில் திருத்தவும்.";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "நீக்கப்படவில்லை: SQLite தரவுத்தளம் %2$@ இல் இன்னும் இல்லாத மாற்றங்கள் %1$@ இல் உள்ளன. அதற்குப் பதிலாக %3$@ ஐ நீக்கவும்: அதன் கோப்புகள் ஒன்றாக நீக்கப்பட்டு ஒன்றாக மீட்டமைக்கப்படும்.";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "%1$@ நீக்கப்பட்டது, ஆனால் அதே SQLite தரவுத்தளத்தின் %2$@ ஐ நீக்க முடியவில்லை: %3$@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "இறக்குமதி செய்யப்படவில்லை: %1$@ ஏற்கனவே இங்குள்ள SQLite தரவுத்தளம் %2$@ இன் பகுதியாகிவிடும். அதை அதன் தரவுத்தளத்துடன் சேர்த்து இறக்குமதி செய்யவும்.";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "மாற்றப்படவில்லை: SQLite தரவுத்தளம் %2$@ இல் இன்னும் இல்லாத மாற்றங்கள் %1$@ இல் உள்ளன, அவை இறக்குமதி செய்த கோப்பில் பயன்படுத்தப்படும். முதலில் %3$@ ஐ நீக்கவும் (அதன் கோப்புகள் ஒன்றாக நீக்கப்படும்), பிறகு இறக்குமதி செய்யவும்.";
+"%@ appeared after the scan" = "ஸ்கேனுக்குப் பிறகு %@ தோன்றியது";
+"%@ changed after the scan" = "ஸ்கேனுக்குப் பிறகு %@ மாறியது";
+"%@ no longer has the scanned container identity" = "%@ இனி ஸ்கேன் செய்த கொள்கலன் அடையாளத்தைக் கொண்டிருக்கவில்லை";
+"%@ has unsafe path ancestry" = "%@ இன் மேல்நிலைப் பாதை பாதுகாப்பற்றது";
+"identity changed" = "அடையாளம் மாறியது";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "“%1$@” %2$@ இன் உள்ளே உள்ளது, அதை Cache Cleaner ஏற்கனவே ஒவ்வொரு ஆப்பிற்கும் காலியாக்குகிறது.";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "“%1$@” %2$@ உடன் மேற்பொருந்துகிறது, அது %3$@ க்காக ஏற்கனவே Cache Cleaner இல் உள்ளது. இதைச் சேர்க்க முதலில் அதை அகற்றவும்.";
+"Windows" = "சாளரங்கள்";
+"New Window" = "புதிய சாளரம்";
+"Open in New Window" = "புதிய சாளரத்தில் திற";
+"Close Window" = "சாளரத்தை மூடு";
+"Close Other Windows" = "பிற சாளரங்களை மூடு";
+"Too Many Windows" = "மிக அதிக சாளரங்கள்";
+"You can have up to %lu windows. Close one to open another." = "அதிகபட்சம் %lu சாளரங்கள் வைத்திருக்கலாம். மற்றொன்றைத் திறக்க ஒன்றை மூடவும்.";
+"Windows with unsaved changes stay open." = "சேமிக்காத மாற்றங்கள் உள்ள சாளரங்கள் திறந்தே இருக்கும்.";
+"Restore Windows" = "சாளரங்களை மீட்டமை";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "சாளரங்களை மீட்டமை: WQ Files மீண்டும் தொடங்கும்போது திறந்திருந்த எல்லாச் சாளரங்களும் திரும்ப வரும். அணைத்திருந்தால் முன்னால் உள்ள சாளரம் மட்டும், அதுவும் \"கடைசிக் கோப்புறையை மீண்டும் திற\" இயக்கத்தில் இருந்தால் மட்டுமே வரும்.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "இறக்குமதி செய்யப்படவில்லை: %@ என்பது %@ என்ற பெயருடைய முந்தைய SQLite தரவுத்தளத்திலிருந்து இங்கே எஞ்சியுள்ளது, SQLite அதை இறக்குமதி செய்த கோப்பின் பகுதியாகப் படிக்கும். கோப்பை வேறு பெயரில் இறக்குமதி செய்யவும்.";
+"Edit Order…" = "வரிசையைத் திருத்து…";

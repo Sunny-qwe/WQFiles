@@ -94,6 +94,19 @@ BOOL wq_write_from_file(NSString *path, NSString *source, NSString *_Nullable *_
 BOOL wq_write_from_file_if_unchanged(NSString *path, NSString *source,
                                      NSDictionary<NSString *, NSNumber *> *expected,
                                      NSString *_Nullable *_Nullable errorText);
+// As wq_write_from_file_if_unchanged (expected may be nil), also giving the
+// backup unit and the backed-up file itself, to write it back on a rollback.
+// A unit passed in (*backupUnit set) is joined rather than a new one made:
+// the files of one SQLite set go into one unit.
+BOOL wq_write_from_file_keeping(NSString *path, NSString *source, NSDictionary *_Nullable expected,
+                                NSString *_Nullable *_Nullable backupUnit, NSString *_Nullable *_Nullable backupFile,
+                                NSString *_Nullable *_Nullable errorText);
+// Import into `dest` (review de650ed): refuses a database whose -wal or
+// -journal there holds rows (they would be applied to the incoming file)
+// unless the import brings that companion too, and a -wal/-journal beside a
+// database that is there but not part of the import. `incoming` holds the
+// lowercased names of every file in the import. nil when it may go ahead.
+NSString *_Nullable wq_sqlite_import_refusal(NSString *dest, NSSet<NSString *> *incoming);
 BOOL wq_write_from_file_with_backup(NSString *path, NSString *source, NSString *_Nullable *_Nullable backupUnit,
                                     NSString *_Nullable *_Nullable errorText);
 // Stores the local file `source` in Backups as the previous version of
@@ -152,6 +165,11 @@ BOOL wq_create_dir(NSString *path, NSString *_Nullable *_Nullable errorText);
 // fail with a "changed" error when the path no longer names that object.
 NSDictionary<NSString *, NSNumber *> *_Nullable wq_item_identity(NSString *path);
 NSDictionary<NSString *, NSNumber *> *wq_identity_for_stat(const struct stat *st);
+// A file time with its nanoseconds, as listings show and compare it.
+static inline NSDate *wq_date_for_timespec(struct timespec t)
+{
+    return [NSDate dateWithTimeIntervalSince1970:(double)t.tv_sec + (double)t.tv_nsec / 1e9];
+}
 
 // SQLite database sets: "x", "x-wal", "x-shm" and "x-journal" belong together.
 // An app with the database open locks x and x-shm but not x-wal, so changing
@@ -181,6 +199,7 @@ NSString *wq_sqlite_family_skipped_text(NSString *failedName);
 // Why a file of a SQLite set is not copied: its set has rows in a -wal or a
 // hot -journal that aren't in the database yet (a copy would miss them or
 // carry them without it). nil when copying it is fine. Grants as needed.
+BOOL wq_sqlite_companion_holds_changes(NSString *path, off_t size);
 NSString *_Nullable wq_sqlite_copy_refusal(NSString *path);
 
 // A name in dir that nothing uses yet: "Name", "Name 2", … (keeps the
@@ -202,6 +221,11 @@ NSString *_Nullable wq_free_family_name_in(NSString *dir, NSString *name, NSMuta
 // version and the caller must treat the write as not done. Because the
 // full sync flushes the drive, everything fsynced before is on disk too.
 BOOL wq_write_data_durably(NSData *data, NSString *path, NSString *_Nullable *_Nullable errorText);
+// As wq_write_data_durably; *published says whether the new contents are in
+// place even when NO is returned (the folder sync after the rename failed:
+// readers see them now, a power loss may take them back).
+BOOL wq_write_data_durably_published(NSData *data, NSString *path, BOOL *_Nullable published,
+                                     NSString *_Nullable *_Nullable errorText);
 // Fully syncs a folder's entries (after a rename into it). On failure
 // *outError (may be NULL) is the open's or the sync's own errno.
 BOOL wq_sync_folder(NSString *path, int *_Nullable outError);
@@ -216,6 +240,14 @@ NSUInteger wq_copy_batch(NSArray<NSString *> *sources, NSArray *_Nullable identi
 BOOL wq_delete(NSString *path, NSString *_Nullable *_Nullable errorText);
 BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
                          NSString *_Nullable *_Nullable errorText);
+// The file browser's Delete (one item, a selection, Shortcuts): as
+// wq_delete_expecting, but an SQLite database takes its -wal, -journal and
+// -shm along into the same backup unit, so it is restored whole; a -wal or
+// -journal holding rows not yet in its database is refused on its own
+// (wq_sqlite_delete_refusal). *alsoDeleted lists the companions that went.
+NSString *_Nullable wq_sqlite_delete_refusal(NSString *path);
+BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                             NSArray<NSString *> *_Nullable *_Nullable alsoDeleted, NSString *_Nullable *_Nullable errorText);
 // Deletes a file or a whole folder. Every regular file is backed up first, all
 // into one backup unit (*backupUnit), so Recently Deleted can restore them;
 // links and special files are removed without a backup. The folder is walked

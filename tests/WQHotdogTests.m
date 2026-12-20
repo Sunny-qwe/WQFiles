@@ -14,6 +14,37 @@ void wq_log(NSString *format, ...) { (void)format; }
 
 static int failures;
 
+// Review of build 142: a run once stopped at the runner's 180 s limit with
+// nothing to say where. Each test now prints its name and runs under its own
+// limit; a test that hangs fails fast and names itself. The waits that can
+// block are the single-flight gate (threads waiting on each other) and
+// NSUserDefaults (it waits for the preferences daemon, which a sandbox may
+// not offer).
+static double PhaseLimit(void)
+{
+    const char *env = getenv("WQ_HOTDOG_PHASE_TIMEOUT");
+    double value = env ? atof(env) : 0;
+    return value > 0 ? value : 30;
+}
+
+static void Run(const char *name, void (^test)(void))
+{
+    printf("phase: %s\n", name);
+    fflush(stdout);
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    NSThread *thread = [[NSThread alloc] initWithBlock:^{
+        @autoreleasepool { test(); }
+        dispatch_semaphore_signal(done);
+    }];
+    thread.stackSize = 8 << 20;
+    [thread start];
+    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(PhaseLimit() * NSEC_PER_SEC))) != 0) {
+        fprintf(stderr, "FAIL %s: did not finish within %g s\n", name, PhaseLimit());
+        fflush(stderr);
+        _exit(1);
+    }
+}
+
 #define WQCheck(condition) do { \
     if (!(condition)) { \
         fprintf(stderr, "FAIL %s:%d: %s\n", __func__, __LINE__, #condition); \
@@ -140,6 +171,18 @@ static void TestListingReturnsFullPaths(void)
     WQCheck([wq_hd_child_paths(@"/x", @[]) isEqualToArray:@[]]);
 }
 
+static void TestPlainRouteByVersion(void)
+{
+    // iOS 15/16/17 resolve a plain bookmark without a carrier; from 18 the
+    // forged routes need one, so the UI must not ask for a folder there.
+    WQCheck(WQHotdogPlainBookmarkAvailableForVersion(15));
+    WQCheck(WQHotdogPlainBookmarkAvailableForVersion(16));
+    WQCheck(WQHotdogPlainBookmarkAvailableForVersion(17));
+    WQCheck(!WQHotdogPlainBookmarkAvailableForVersion(18));
+    WQCheck(!WQHotdogPlainBookmarkAvailableForVersion(26));
+    WQCheck(!WQHotdogPlainBookmarkAvailableForVersion(27));
+}
+
 static void TestRoutes(void)
 {
     WQCheck(wq_hotdog_supports(@"/private/var/mobile/Containers/Data/Application"));
@@ -263,14 +306,15 @@ static void TestConnectSingleFlight(void)
 int main(void)
 {
     @autoreleasepool {
-        TestLocalCarrierAndRewrite();
-        TestMalformedBookmarks();
-        TestFpIdentifierParsing();
-        TestListingReturnsFullPaths();
-        TestRoutes();
-        TestCarrierState();
-        TestReadNames();
-        TestConnectSingleFlight();
+        Run("TestLocalCarrierAndRewrite", ^{ TestLocalCarrierAndRewrite(); });
+        Run("TestMalformedBookmarks", ^{ TestMalformedBookmarks(); });
+        Run("TestFpIdentifierParsing", ^{ TestFpIdentifierParsing(); });
+        Run("TestListingReturnsFullPaths", ^{ TestListingReturnsFullPaths(); });
+        Run("TestPlainRouteByVersion", ^{ TestPlainRouteByVersion(); });
+        Run("TestRoutes", ^{ TestRoutes(); });
+        Run("TestCarrierState", ^{ TestCarrierState(); });
+        Run("TestReadNames", ^{ TestReadNames(); });
+        Run("TestConnectSingleFlight", ^{ TestConnectSingleFlight(); });
         if (failures) {
             fprintf(stderr, "WQHotdogTests: %d failure(s)\n", failures);
             return 1;

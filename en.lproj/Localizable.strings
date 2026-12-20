@@ -25,6 +25,7 @@
 "Backups" = "Backups";
 "Log" = "Log";
 "Home" = "Home";
+"Home (Apple’s app)" = "Home";
 "Loading…" = "Loading…";
 "Open As" = "Open As";
 "Plist Editor" = "Plist Editor";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · no identifier";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · container identity unavailable";
 "text" = "text";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Please wait…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ will be overwritten in place. The current version is backed up to Backups first.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "Back Up App Group";
 "Back up ${bundleID}" = "Back up ${bundleID}";
 "Back up the App Group ${groupID}" = "Back up the App Group ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings.";
 "Backup" = "Backup";
 "Clean App Caches" = "Clean App Caches";
 "Clean the caches of ${bundleID}" = "Clean the caches of ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "Access Route";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder.";
 "hotd0g Can't Connect" = "hotd0g Can't Connect";
 "%@\n\nSee Log for details." = "%@\n\nSee Log for details.";
 "Using worse_query" = "Using worse_query";
@@ -1363,7 +1363,7 @@
 "The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details.";
 "hotd0g Still Can't Connect" = "hotd0g Still Can't Connect";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files.";
 "%@. The previous data was put back.%@" = "%@. The previous data was put back.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@";
 "%@ Some selected backups may still exist." = "%@ Some selected backups may still exist.";
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu links or special files are not in the ZIP; a ZIP can't hold them.";
 "%@ (%lu items left out)" = "%@ (%lu items left out)";
 "The property list was too large to pass to the script whole; it saw part of it." = "The property list was too large to pass to the script whole; it saw part of it.";
+"No folder needed" = "No folder needed";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "Can't Choose a Folder";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import.";
+"%@ was removed from the Cache Cleaner" = "%@ was removed from the Cache Cleaner";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "Read only: XML would round its dates to the second. Edit it in the plist editor.";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together.";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "%@ was deleted, but %@ of the same SQLite database could not be: %@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database.";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import.";
+"%@ appeared after the scan" = "%@ appeared after the scan";
+"%@ changed after the scan" = "%@ changed after the scan";
+"%@ no longer has the scanned container identity" = "%@ no longer has the scanned container identity";
+"%@ has unsafe path ancestry" = "%@ has unsafe path ancestry";
+"identity changed" = "identity changed";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "“%@” is inside %@, which the Cache Cleaner already empties for every app.";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one.";
+"Windows" = "Windows";
+"New Window" = "New Window";
+"Open in New Window" = "Open in New Window";
+"Close Window" = "Close Window";
+"Close Other Windows" = "Close Other Windows";
+"Too Many Windows" = "Too Many Windows";
+"You can have up to %lu windows. Close one to open another." = "You can have up to %lu windows. Close one to open another.";
+"Windows with unsaved changes stay open." = "Windows with unsaved changes stay open.";
+"Restore Windows" = "Restore Windows";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name.";
+"Edit Order…" = "Edit Order…";

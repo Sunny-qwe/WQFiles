@@ -25,6 +25,7 @@
 "Backups" = "גיבויים";
 "Log" = "יומן";
 "Home" = "בית";
+"Home (Apple’s app)" = "הבית";
 "Loading…" = "טוען…";
 "Open As" = "פתיחה באמצעות";
 "Plist Editor" = "עורך Plist";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · ללא מזהה";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · זהות המכולה אינה זמינה";
 "text" = "טקסט";
-"Home.Button" = "Home.Button";
 "Please wait…" = "אנא המתן…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ יידרס במקומו. תחילה ייווצר גיבוי של הגרסה הנוכחית.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "גיבוי קבוצת יישומים";
 "Back up ${bundleID}" = "גיבוי נתוני יישום: ${bundleID}";
 "Back up the App Group ${groupID}" = "גיבוי קבוצת יישומים: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את תיקיית קבוצת היישומים ומחזירה את תיקיית הגיבוי. חלק מהיישומים שומרים את רוב הנתונים שלהם בקבוצה. צריך להפעיל את ״אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את Documents ואת Library של יישום ומחזירה את תיקיית הגיבוי. צריך להפעיל את ״אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את תיקיית קבוצת היישומים ומחזירה את תיקיית הגיבוי. חלק מהיישומים שומרים את רוב הנתונים שלהם בקבוצה. צריך להפעיל את ״אפשר ל־Shortcuts לקרוא קבצים + אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את Documents ואת Library של יישום ומחזירה את תיקיית הגיבוי. צריך להפעיל את ״אפשר ל־Shortcuts לקרוא קבצים + אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
 "Backup" = "גיבוי";
 "Clean App Caches" = "ניקוי המטמון של יישום";
 "Clean the caches of ${bundleID}" = "ניקוי המטמון של יישום: ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "נתיב גישה";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "איזו פרימיטיבית של בריחה ממעטפת מגיעה לקבצים. מצב אוטומטי משתמש ב-worse_query וחוזר ל-hotd0g; העדפת hotd0g מנסה קודם את hotd0g; worse_query בלבד לעולם אינו משתמש בו. ב-iOS 16/17/18 אין worse_query, ולכן תמיד משתמשים ב-hotd0g (ב-iOS 18 הוא זקוק לנשא FileProvider; iOS 16/17 אינם זקוקים לנשא). במקום שבו worse_query עובד, העדפת hotd0g ממשיכה להשתמש ב-worse_query אם ל-hotd0g אין נשא, ולכן היא לעולם אינה מבקשת תיקייה.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "איזו פרימיטיבית של בריחה ממעטפת מגיעה לקבצים. מצב אוטומטי משתמש ב-worse_query וחוזר ל-hotd0g; העדפת hotd0g מנסה קודם את hotd0g; worse_query בלבד לעולם אינו משתמש בו. ב-iOS 15/16/17/18 אין worse_query, ולכן תמיד משתמשים ב-hotd0g (ב-iOS 18 הוא זקוק לנשא FileProvider; iOS 15/16/17 אינם זקוקים לנשא). במקום שבו worse_query עובד, העדפת hotd0g ממשיכה להשתמש ב-worse_query אם ל-hotd0g אין נשא, ולכן היא לעולם אינה מבקשת תיקייה.";
 "hotd0g Can't Connect" = "hotd0g לא מצליח להתחבר";
 "%@\n\nSee Log for details." = "%@\n\nראה Log לפרטים.";
 "Using worse_query" = "משתמש ב-worse_query";
@@ -1357,13 +1357,13 @@
 "Testing hotd0g" = "בודק את hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "מתחבר ל-Siri Shortcuts ורושם את תיקיות האפליקציה…";
 "Set Up hotd0g Without iCloud" = "הגדרת hotd0g בלי iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "בחר תיקייה כלשהי תחת On My iPhone. WQ Files שומר את סימניית ה-FileProvider שלו עבור hotd0g; התיקייה עצמה אינה נקראת, מועתקת או משתנה. תצטרך לעשות זאת שוב רק אם הסימנייה השמורה תפסיק לעבוד.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "בחר תיקייה כלשהי תחת ״ב־iPhone שלי״. WQ Files שומר את סימניית ה-FileProvider שלו עבור hotd0g; התיקייה עצמה אינה נקראת, מועתקת או משתנה. תצטרך לעשות זאת שוב רק אם הסימנייה השמורה תפסיק לעבוד.";
 "Choose Folder" = "בחר תיקייה";
 "Local Setup Failed" = "ההגדרה המקומית נכשלה";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "הפריט שנבחר לא סיפק סימניית FileProvider. בחר תיקייה תחת On My iPhone או ספק קבצים אחר. ראה Log לפרטים.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "הפריט שנבחר לא סיפק סימניית FileProvider. בחר תיקייה תחת ״ב־iPhone שלי״ או ספק קבצים אחר. ראה Log לפרטים.";
 "hotd0g Still Can't Connect" = "hotd0g עדיין לא מצליח להתחבר";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "הנשא נשמר, אבל hotd0g לא הצליח לרשום תיקייה: %@\n\nראה Log לפרטים.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "הגדרה מקומית של hotd0g: ב-iOS 18 וב-iOS 27 hotd0g זקוק לסימניית FileProvider; iOS 16/17 אינם זקוקים לכך. כש-iCloud Drive כבוי, בחר תיקייה תחת On My iPhone פעם אחת; התיקייה שנבחרה אינה נקראת. במקום שבו worse_query כבר עובד, זה אופציונלי — רק לרישום הישיר המהיר יותר של hotd0g. ב-iOS 18 וב-iOS 27.3 המתוקן, WQ Files רושם תיקיות אפליקציה דרך hotd0g במקום לסרוק את כל הקבצים.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "הגדרה מקומית של hotd0g: ב-iOS 18 וב-iOS 27 hotd0g זקוק לסימניית FileProvider; iOS 15/16/17 אינם זקוקים לכך. כש-iCloud Drive כבוי, בחר תיקייה תחת ״ב־iPhone שלי״ פעם אחת; התיקייה שנבחרה אינה נקראת. במקום שבו worse_query כבר עובד, זה אופציונלי — רק לרישום הישיר המהיר יותר של hotd0g. ב-iOS 18 וב-iOS 27.3 המתוקן, WQ Files רושם תיקיות אפליקציה דרך hotd0g במקום לסרוק את כל הקבצים.";
 "%@. The previous data was put back.%@" = "%@. הנתונים הקודמים הוחזרו.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, והחזרת הנתונים הקודמים נכשלה גם כן (%@). הם בגיבוי %@; ראה את היומן.%@";
 "%@ Some selected backups may still exist." = "%@ ייתכן שחלק מהגיבויים שנבחרו עדיין קיימים.";
@@ -1379,8 +1379,8 @@
 "Flow" = "זורם";
 "Minimal" = "מינימלי";
 "WQ Files requires iOS 15 or later." = "WQ Files דורש iOS 15 ואילך.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider; בחר תיקייה תחת On My iPhone ב-hotd0g Local Setup";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider, ומסלול הסימנייה הפשוט נדחה בגרסת iOS זו; בחר תיקייה תחת On My iPhone ב-hotd0g Local Setup";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider; בחר תיקייה תחת ״ב־iPhone שלי״ ב-hotd0g Local Setup";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider, ומסלול הסימנייה הפשוט נדחה בגרסת iOS זו; בחר תיקייה תחת ״ב־iPhone שלי״ ב-hotd0g Local Setup";
 "failed" = "נכשל";
 
 /* media errors */
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu קישורים או קבצים מיוחדים אינם ב-ZIP; קובץ ZIP לא יכול להכיל אותם.";
 "%@ (%lu items left out)" = "%@ (%lu פריטים הושמטו)";
 "The property list was too large to pass to the script whole; it saw part of it." = "רשימת המאפיינים הייתה גדולה מכדי להעביר אותה במלואה לסקריפט; הוא ראה רק חלק ממנה.";
+"No folder needed" = "לא נדרשת תיקייה";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "לא ניתן לבחור תיקייה";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "iOS סירבה לפתוח את בוחר התיקיות: הכלי שהתקין את WQ Files משנה את אופן בחירת הקבצים, והשינוי הזה לא עובד עם תיקיות. התקן את WQ Files בלי אפשרות ייבוא הקבצים הזו, או הפעל את Fix File Import ב-LiveContainer.";
+"%@ was removed from the Cache Cleaner" = "%@ הוסר מ־Cache Cleaner";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "לקריאה בלבד: XML יעגל את התאריכים לשנייה. ערכו אותו בעורך ה־plist.";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "לא נמחק: ‏%@ מכיל שינויים של מסד הנתונים SQLite ‏%@ שעדיין אינם בו. מחקו במקום זאת את %@: הקבצים שלו נמחקים ומשוחזרים יחד.";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "‏%@ נמחק, אבל לא ניתן היה למחוק את %@ של אותו מסד נתונים SQLite: ‏%@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "לא יובא: ‏%@ היה הופך לחלק ממסד הנתונים SQLite ‏%@ שכבר נמצא כאן. ייבאו אותו יחד עם מסד הנתונים שלו.";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "לא הוחלף: ‏%@ מכיל שינויים של מסד הנתונים SQLite ‏%@ שעדיין אינם בו, והם היו מוחלים על הקובץ המיובא. מחקו קודם את %@ (הקבצים שלו נמחקים יחד), ואז ייבאו.";
+"%@ appeared after the scan" = "‏%@ הופיע אחרי הסריקה";
+"%@ changed after the scan" = "‏%@ השתנה אחרי הסריקה";
+"%@ no longer has the scanned container identity" = "ל־%@ כבר אין את זהות המכל שנסרקה";
+"%@ has unsafe path ancestry" = "ל־%@ יש נתיב הורה לא בטוח";
+"identity changed" = "הזהות השתנתה";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "‏„%@” נמצא בתוך %@, ש־Cache Cleaner כבר מרוקן לכל אפליקציה.";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "‏„%@” חופף ל־%@, שכבר נמצא ב־Cache Cleaner עבור %@. הסירו אותו קודם כדי להוסיף את זה.";
+"Windows" = "חלונות";
+"New Window" = "חלון חדש";
+"Open in New Window" = "פתיחה בחלון חדש";
+"Close Window" = "סגירת החלון";
+"Close Other Windows" = "סגירת החלונות האחרים";
+"Too Many Windows" = "יותר מדי חלונות";
+"You can have up to %lu windows. Close one to open another." = "אפשר לפתוח עד %lu חלונות. סגרו אחד כדי לפתוח אחר.";
+"Windows with unsaved changes stay open." = "חלונות עם שינויים שלא נשמרו נשארים פתוחים.";
+"Restore Windows" = "שחזור חלונות";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "שחזור חלונות: כל החלונות הפתוחים חוזרים כש-WQ Files נפתח שוב. כשהאפשרות כבויה, חוזר רק החלון הקדמי, ורק כש„פתיחה מחדש של התיקייה האחרונה” פועלת.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "לא יובא: %@ נשאר כאן ממסד נתונים SQLite קודם בשם %@, ו-SQLite היה קורא אותו כחלק מהקובץ המיובא. ייבאו את הקובץ בשם אחר.";
+"Edit Order…" = "עריכת סדר…";

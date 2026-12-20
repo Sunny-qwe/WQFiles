@@ -1072,6 +1072,15 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         return NO;
     }
     NSString *dest = [[root stringByAppendingPathComponent:stamp] stringByAppendingString:original];
+    // The copy sits deeper than the original (…/Backups/<stamp>/ in front).
+    // Past PATH_MAX it could still be made, folder by folder, but never
+    // opened again by its path: not restored, not listed, not removed. No
+    // backup means the change it was for is not made.
+    if (strlen(dest.fileSystemRepresentation) >= PATH_MAX) {
+        wq_log(@"backup: %@ -> its backup path would be too long", path);
+        if (errorText) *errorText = wq_errno(ENAMETOOLONG);
+        return NO;
+    }
     int parent = WQCreateDirectoriesNoLinks(dest.stringByDeletingLastPathComponent);
     if (parent < 0) {
         if (errorText) *errorText = wq_errno(errno);
@@ -1082,15 +1091,18 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
     BOOL ok = NO;
     // APFS clone first: a copy-on-write snapshot is independent, durable, and
     // does not require a full-size duplicate for every edited file.
+    // Only a file this call made is ever removed again: a name that is
+    // already taken belongs to an earlier backup, which stays.
+    BOOL created = NO;
     if (fclonefileat(fd, parent, name, 0) == 0) {
+        created = YES;
         int cloned = openat(parent, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
         struct stat clonedStat = {0}, sourceStat = {0};
-        if (cloned >= 0 && fstat(cloned, &clonedStat) == 0 && fstat(fd, &sourceStat) == 0 &&
-            clonedStat.st_size == sourceStat.st_size && fsync(cloned) == 0) {
-            ok = YES;
-        } else {
-            error = wq_errno(errno);
-        }
+        BOOL opened = cloned >= 0 && fstat(cloned, &clonedStat) == 0 && fstat(fd, &sourceStat) == 0;
+        if (!opened) error = wq_errno(errno);
+        else if (clonedStat.st_size != sourceStat.st_size) error = WQLocalized(@"Backup copy failed.");   // no errno to report
+        else if (fsync(cloned) != 0) error = wq_errno(errno);
+        else ok = YES;
         if (cloned >= 0) close(cloned);
         if (!ok) {
             unlinkat(parent, name, 0);
@@ -1113,16 +1125,17 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         }
         int out = WQOpenRegularAt(parent, name, O_WRONLY | O_CREAT | O_EXCL, 0600);
         if (out >= 0) {
+            created = YES;
             ok = lseek(fd, 0, SEEK_SET) >= 0 && wq_stream(fd, out, &error);
             if (close(out) != 0) ok = NO;
         } else {
             error = wq_errno(errno);
         }
         if (ok && fsync(parent) != 0) ok = NO;
-        if (!ok) unlinkat(parent, name, 0);
+        if (!ok && created) unlinkat(parent, name, 0);
     }
     if (ok && fsync(parent) != 0) { ok = NO; error = wq_errno(errno); }
-    if (!ok) unlinkat(parent, name, 0);
+    if (!ok && created) unlinkat(parent, name, 0);
     close(parent);
     // Every failure is logged; of the successes the first few and then a
     // count. Deleting 10,000 files wrote 10,000 lines and pushed everything
@@ -1207,6 +1220,24 @@ BOOL wq_sqlite_is_companion(NSString *name)
     return ![wq_sqlite_family_base(name) isEqualToString:name];
 }
 
+// Whether a -wal or -journal of `size` bytes holds rows its database doesn't
+// have yet. A -wal does whenever it isn't empty. A -journal can be left at
+// full size by a clean close (journal_mode=PERSIST): SQLite zeroes its
+// header then, and such a journal holds nothing. One that can't be read
+// counts as holding rows.
+BOOL wq_sqlite_companion_holds_changes(NSString *path, off_t size)
+{
+    if (size <= 0) return NO;
+    if (![path hasSuffix:@"-journal"]) return YES;
+    int fd = wq_open_for_reading(path);
+    if (fd < 0) return YES;
+    unsigned char magic[8];
+    static const unsigned char zero[8] = {0};
+    ssize_t got = pread(fd, magic, sizeof magic, 0);
+    close(fd);
+    return !(got == (ssize_t)sizeof magic && memcmp(magic, zero, sizeof magic) == 0);
+}
+
 NSArray<NSNumber *> *wq_sqlite_family_order(NSArray<NSString *> *paths)
 {
     NSMutableArray<NSNumber *> *order = [NSMutableArray arrayWithCapacity:paths.count];
@@ -1271,8 +1302,9 @@ NSString *wq_sqlite_family_pending_refusal(NSString *path)
     if (lstat([dir stringByAppendingPathComponent:base].fileSystemRepresentation, &st) != 0 || !S_ISREG(st.st_mode)) return nil;
     for (NSString *suffix in @[@"-wal", @"-journal"]) {
         NSString *companion = [base stringByAppendingString:suffix];
-        if (lstat([dir stringByAppendingPathComponent:companion].fileSystemRepresentation, &st) == 0 &&
-            S_ISREG(st.st_mode) && st.st_size > 0)
+        NSString *side = [dir stringByAppendingPathComponent:companion];
+        if (lstat(side.fileSystemRepresentation, &st) == 0 &&
+            S_ISREG(st.st_mode) && wq_sqlite_companion_holds_changes(side, st.st_size))
             return WQLocalizedFormat(@"Not changed: %@ holds changes of the same SQLite database that aren't in %@ yet. Moving or renaming one of its files alone would lose them.", companion, base);
     }
     return nil;
@@ -1292,7 +1324,8 @@ NSString *wq_sqlite_copy_refusal(NSString *path)
     if (!wq_stat([dir stringByAppendingPathComponent:base], &st) || !S_ISREG(st.st_mode)) return nil;
     for (NSString *suffix in @[@"-wal", @"-journal"]) {
         NSString *companion = [base stringByAppendingString:suffix];
-        if (wq_stat([dir stringByAppendingPathComponent:companion], &st) && S_ISREG(st.st_mode) && st.st_size > 0)
+        NSString *side = [dir stringByAppendingPathComponent:companion];
+        if (wq_stat(side, &st) && S_ISREG(st.st_mode) && wq_sqlite_companion_holds_changes(side, st.st_size))
             return WQLocalizedFormat(@"Not copied: %@ holds changes of the same SQLite database that aren't in %@ yet, so a copy would miss them. Try again once its app has saved them, usually after it closes.", companion, base);
     }
     return nil;
@@ -1365,7 +1398,10 @@ static BOOL wq_mutation_current(NSString *path, WQMutation *mutation, BOOL versi
     return ok ? YES : wq_changed(errorText);
 }
 
-static BOOL wq_mutation_open(NSString *path, NSDictionary *expected, WQMutation *mutation, int flags, NSString **errorText)
+// `familyChecked`: the caller probed the SQLite set before it locked a first
+// member (the probe would see that lock as another app's).
+static BOOL wq_mutation_open_set(NSString *path, NSDictionary *expected, WQMutation *mutation, int flags, BOOL familyChecked,
+                                 NSString **errorText)
 {
     *mutation = (WQMutation){ .fd = -1, .parent = -1 };
     if (!WQAbsolutePathGrammar(WQCanonicalVarPath(path))) { if (errorText) *errorText = WQLocalized(@"Invalid file path"); return NO; }
@@ -1384,7 +1420,7 @@ static BOOL wq_mutation_open(NSString *path, NSDictionary *expected, WQMutation 
     // Before taking our own lock (the probe would see it). A live database's
     // -wal is not locked by SQLite, only the main file and -shm are: changing
     // one file of a set another app has open loses its committed rows.
-    NSString *refusal = wq_sqlite_family_refusal(path);
+    NSString *refusal = familyChecked ? nil : wq_sqlite_family_refusal(path);
     if (refusal) {
         wq_log(@"%@: in use by another process (SQLite set)", path);
         if (errorText) *errorText = refusal;
@@ -1407,6 +1443,11 @@ static BOOL wq_mutation_open(NSString *path, NSDictionary *expected, WQMutation 
     }
     WQ_MUTATION_HOOK(@"verified", path);
     return YES;
+}
+
+static BOOL wq_mutation_open(NSString *path, NSDictionary *expected, WQMutation *mutation, int flags, NSString **errorText)
+{
+    return wq_mutation_open_set(path, expected, mutation, flags, NO, errorText);
 }
 
 static BOOL wq_mutation_backup_into(NSString *path, WQMutation *mutation, NSString *unitStamp, NSString **backup, NSString **errorText)
@@ -1689,16 +1730,52 @@ BOOL wq_write_from_file(NSString *path, NSString *source, NSString **errorText)
 }
 
 static BOOL wq_write_from_file_checked(NSString *path, NSString *source, NSDictionary *expected,
-                                       NSString **backupUnit, NSString **errorText);
+                                       NSString **backupUnit, NSString **backupFile, NSString **errorText);
 
 BOOL wq_write_from_file_with_backup(NSString *path, NSString *source, NSString **backupUnit, NSString **errorText)
 {
-    return wq_write_from_file_checked(path, source, nil, backupUnit, errorText);
+    return wq_write_from_file_checked(path, source, nil, backupUnit, NULL, errorText);
 }
 
 BOOL wq_write_from_file_if_unchanged(NSString *path, NSString *source, NSDictionary *expected, NSString **errorText)
 {
-    return wq_write_from_file_checked(path, source, expected, NULL, errorText);
+    return wq_write_from_file_checked(path, source, expected, NULL, NULL, errorText);
+}
+
+BOOL wq_write_from_file_keeping(NSString *path, NSString *source, NSDictionary *expected, NSString **backupUnit,
+                                NSString **backupFile, NSString **errorText)
+{
+    return wq_write_from_file_checked(path, source, expected, backupUnit, backupFile, errorText);
+}
+
+NSString *wq_sqlite_import_refusal(NSString *dest, NSSet<NSString *> *incoming)
+{
+    NSString *name = dest.lastPathComponent;
+    NSString *base = wq_sqlite_family_base(name);
+    NSString *dir = dest.stringByDeletingLastPathComponent;
+    struct stat st;
+    if (wq_sqlite_is_companion(name)) {
+        // A -wal or -journal put beside a database that is already here
+        // would be read as part of it. (-shm is rebuilt by SQLite.)
+        if ([name hasSuffix:@"-shm"] || [incoming containsObject:base.lowercaseString]) return nil;
+        if (!wq_stat([dir stringByAppendingPathComponent:base], &st) || !S_ISREG(st.st_mode)) return nil;
+        return WQLocalizedFormat(@"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database.", name, base);
+    }
+    BOOL here = wq_stat(dest, &st);
+    if (here && !S_ISREG(st.st_mode)) return nil;   // a folder or link: the import itself refuses
+    // With no database of this name here, a -wal or hot -journal left from an
+    // earlier one (a partial delete or move) would still be read as part of
+    // the new file. It stays as it is, for recovery.
+    for (NSString *suffix in @[@"-wal", @"-journal"]) {
+        NSString *companion = [name stringByAppendingString:suffix];
+        if ([incoming containsObject:companion.lowercaseString]) continue;   // replaced by the import too
+        struct stat cs;
+        NSString *side = [dir stringByAppendingPathComponent:companion];
+        if (!wq_stat(side, &cs) || !S_ISREG(cs.st_mode) || !wq_sqlite_companion_holds_changes(side, cs.st_size)) continue;
+        if (!here) return WQLocalizedFormat(@"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name.", companion, name);
+        return WQLocalizedFormat(@"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import.", companion, name, name);
+    }
+    return nil;
 }
 
 BOOL wq_replace_file_from(NSString *path, NSString *source, BOOL *replaceable, NSString **errorText)
@@ -1710,15 +1787,30 @@ BOOL wq_replace_file_from(NSString *path, NSString *source, BOOL *replaceable, N
     // New bytes under an old -wal would be read with the old rows applied.
     NSString *refusal = wq_sqlite_family_pending_refusal(path);
     if (refusal) { if (errorText) *errorText = refusal; return NO; }
-    BOOL ok = wq_write_from_file_checked(path, source, version, NULL, errorText);
+    BOOL ok = wq_write_from_file_checked(path, source, version, NULL, NULL, errorText);
     wq_log(@"replace upload: %@: %@", path, ok ? @"OK" : errorText && *errorText ? *errorText : @"failed");
     return ok;
 }
 
 static BOOL wq_write_from_file_checked(NSString *path, NSString *source, NSDictionary *expected,
-                                       NSString **backupUnit, NSString **errorText)
+                                       NSString **backupUnit, NSString **backupFile, NSString **errorText)
 {
+    // A unit handed in: the backup joins it, so the files of one SQLite set
+    // are kept together and restored together (review of build 142, D4).
+    NSString *stamp = nil;
+    if (backupUnit && *backupUnit) {
+        NSString *root = WQCanonicalVarPath(wq_backup_root());
+        NSString *unit = WQCanonicalVarPath(*backupUnit);
+        stamp = unit.lastPathComponent;
+        if (!root.length || ![unit isEqualToString:[root stringByAppendingPathComponent:stamp]] || !WQBackupStampValid(stamp)) {
+            *backupUnit = nil;
+            if (backupFile) *backupFile = nil;
+            if (errorText) *errorText = WQLocalized(@"The path is invalid or belongs to backup storage.");
+            return NO;
+        }
+    }
     if (backupUnit) *backupUnit = nil;
+    if (backupFile) *backupFile = nil;
     int in = WQOpenRegularAt(AT_FDCWD, source.fileSystemRepresentation, O_RDONLY, 0);
     if (in < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
     WQMutation mutation;
@@ -1730,7 +1822,7 @@ static BOOL wq_write_from_file_checked(NSString *path, NSString *source, NSDicti
     }
     NSDictionary *sourceVersion = wq_version_for_stat(&src);
     NSString *backup = nil;
-    if (!wq_mutation_backup(path, &mutation, &backup, errorText)) { close(in); wq_mutation_close(&mutation); return NO; }
+    if (!wq_mutation_backup_into(path, &mutation, stamp, &backup, errorText)) { close(in); wq_mutation_close(&mutation); return NO; }
     WQ_STREAM_HOOK(@"ready", source);
     NSString *error = nil;
     BOOL ok = lseek(mutation.fd, 0, SEEK_SET) >= 0 && ftruncate(mutation.fd, 0) == 0 && wq_stream(in, mutation.fd, &error);
@@ -1743,6 +1835,7 @@ static BOOL wq_write_from_file_checked(NSString *path, NSString *source, NSDicti
     if (!ok && !error) error = wq_errno(errno);
     close(in);
     BOOL finished = wq_mutation_finish(path, &mutation, backup, ok, error, errorText, nil, nil, nil);
+    if (finished && backupFile && backup.length) *backupFile = backup;
     if (finished && backupUnit && backup.length) {
         // Backups/<stamp>/<original path>: the unit is the stamp folder.
         NSString *root = WQCanonicalVarPath(wq_backup_root());
@@ -1855,7 +1948,7 @@ BOOL wq_copy_to_local(NSString *path, NSString *dest, NSString **errorText)
     int in = wq_open(path, O_RDONLY, 0);
     if (in < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
     struct stat source, destination;
-    if (fstat(in, &source) != 0) { close(in); return NO; }
+    if (fstat(in, &source) != 0) { if (errorText) *errorText = wq_errno(errno); close(in); return NO; }
     // stat intentionally follows a destination alias for this identity check.
     if (stat(dest.fileSystemRepresentation, &destination) == 0 && WQSameObject(&source, &destination)) {
         close(in); if (errorText) *errorText = WQLocalized(@"Source and destination are the same file"); return NO;
@@ -2228,7 +2321,10 @@ static int wq_test_fullfsync_errno = 0;
 // On failure *outError holds the sync's own errno.
 static BOOL wq_full_sync(int fd, int *outError)
 {
-    int rc = fcntl(fd, F_FULLFSYNC);
+    // A signal can interrupt the call; retry so a sync isn't reported as a
+    // failed write just because a handler ran.
+    int rc;
+    do { rc = fcntl(fd, F_FULLFSYNC); } while (rc != 0 && errno == EINTR);
     int err = rc == 0 ? 0 : errno;
 #ifdef WQ_ACCESS_TESTING
     if (rc == 0 && wq_test_fullfsync_errno) { rc = -1; err = wq_test_fullfsync_errno; }
@@ -2240,7 +2336,9 @@ static BOOL wq_full_sync(int fd, int *outError)
         if (outError) *outError = err;
         return NO;
     }
-    if (fsync(fd) == 0) return YES;
+    int frc;
+    do { frc = fsync(fd); } while (frc != 0 && errno == EINTR);
+    if (frc == 0) return YES;
     if (outError) *outError = errno ?: EIO;
     return NO;
 }
@@ -2258,6 +2356,12 @@ BOOL wq_sync_folder(NSString *path, int *outError)
 
 BOOL wq_write_data_durably(NSData *data, NSString *path, NSString **errorText)
 {
+    return wq_write_data_durably_published(data, path, NULL, errorText);
+}
+
+BOOL wq_write_data_durably_published(NSData *data, NSString *path, BOOL *published, NSString **errorText)
+{
+    if (published) *published = NO;
     NSString *dir = path.stringByDeletingLastPathComponent;
     NSString *temp = [dir stringByAppendingPathComponent:[NSString stringWithFormat:@".%@.%@.tmp",
                                                           path.lastPathComponent, NSUUID.UUID.UUIDString]];
@@ -2286,6 +2390,7 @@ BOOL wq_write_data_durably(NSData *data, NSString *path, NSString **errorText)
         if (errorText) *errorText = wq_errno(err);
         return NO;
     }
+    if (published) *published = YES;
     int folderError = 0;
     BOOL folderSynced = wq_sync_folder(dir, &folderError);
 #ifdef WQ_ACCESS_TESTING
@@ -2742,6 +2847,145 @@ BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *i
 BOOL wq_delete(NSString *path, NSString **errorText)
 {
     return wq_delete_expecting(path, nil, errorText);
+}
+
+// A -wal or -journal that holds rows not yet in its database: deleting it
+// alone loses them (review de650ed). nil when it may go.
+NSString *wq_sqlite_delete_refusal(NSString *path)
+{
+    NSString *name = path.lastPathComponent;
+    // A file named just "-wal" is no companion: it has no database.
+    if (!wq_sqlite_is_companion(name) || [name hasSuffix:@"-shm"]) return nil;
+    NSString *base = wq_sqlite_family_base(name);
+    NSString *dir = path.stringByDeletingLastPathComponent;
+    struct stat st;
+    if (!wq_stat([dir stringByAppendingPathComponent:base], &st) || !S_ISREG(st.st_mode)) return nil;
+    if (!wq_stat(path, &st) || !S_ISREG(st.st_mode) || !wq_sqlite_companion_holds_changes(path, st.st_size)) return nil;
+    return WQLocalizedFormat(@"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together.", name, base, base);
+}
+
+BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSArray<NSString *> **alsoDeleted,
+                             NSString **errorText)
+{
+    if (alsoDeleted) *alsoDeleted = @[];
+    NSString *name = path.lastPathComponent;
+    NSString *refusal = wq_sqlite_delete_refusal(path);
+    if (refusal) {
+        wq_log(@"delete: %@ -> refused, it holds rows of its database", path);
+        if (errorText) *errorText = refusal;
+        return NO;
+    }
+    struct stat st;
+    if (wq_sqlite_is_companion(name) || wq_is_backup_storage_path(path) ||
+        !wq_stat(path, &st) || !S_ISREG(st.st_mode))
+        return wq_delete_expecting(path, identity, errorText);
+    // A database with a -wal, -journal or -shm beside it: all go into one
+    // backup unit, so Recently Deleted puts the database back with the
+    // rows its -wal holds (review de650ed).
+    NSString *dir = path.stringByDeletingLastPathComponent;
+    NSMutableArray<NSString *> *companions = [NSMutableArray new];
+    for (NSString *suffix in wq_sqlite_companion_suffixes()) {
+        NSString *companion = [dir stringByAppendingPathComponent:[name stringByAppendingString:suffix]];
+        struct stat cs;
+        if (wq_stat(companion, &cs) && S_ISREG(cs.st_mode)) [companions addObject:companion];
+    }
+    if (!companions.count) return wq_delete_expecting(path, identity, errorText);
+    if (!wq_identity_matches(identity, &st)) {
+        wq_log(@"delete: %@ -> changed since it was selected", path);
+        return wq_selection_changed(errorText);
+    }
+    NSString *stamp = wq_new_backup_stamp();
+    if (!stamp) {
+        if (errorText) *errorText = WQLocalized(@"Cannot allocate a backup name.");
+        return NO;
+    }
+    // Every file of the set is backed up into the one unit before any of
+    // them goes (review of build 142, D1). A backup that fails leaves the
+    // whole set where it was, and the unit is taken away again: Recently
+    // Deleted never offers a database whose -wal didn't make it.
+    NSMutableArray<NSString *> *members = [NSMutableArray arrayWithObject:path];
+    [members addObjectsFromArray:companions];
+    NSString *inUse = wq_sqlite_family_refusal(path);
+    if (inUse) {
+        wq_log(@"%@: in use by another process (SQLite set)", path);
+        if (errorText) *errorText = inUse;
+        return NO;
+    }
+    NSString *unit = [WQCanonicalVarPath(wq_backup_root()) stringByAppendingPathComponent:stamp];
+    WQMutation mutations[4];
+    NSString *opened[4];
+    NSUInteger count = 0;
+    NSString *failure = nil, *failedName = nil;
+    for (NSString *member in members) {
+        struct stat ms;
+        if (member != path && !wq_stat(member, &ms)) continue;   // went meanwhile: nothing to keep
+        if (count == 4) break;
+        NSString *e = nil;
+        if (!wq_mutation_open_set(member, member == path ? wq_version_for_stat(&st) : nil, &mutations[count], O_RDONLY, YES, &e)) {
+            failure = e; failedName = member.lastPathComponent;
+            break;
+        }
+        opened[count++] = member;
+        if (!wq_mutation_backup_into(member, &mutations[count - 1], stamp, NULL, &e)) {
+            failure = e; failedName = member.lastPathComponent;
+            break;
+        }
+    }
+    void (^dropUnit)(void) = ^{
+        NSString *dropError = nil;
+        struct stat us;
+        if (lstat(unit.fileSystemRepresentation, &us) == 0 && !wq_delete_backup(unit, &dropError))
+            wq_log(@"delete: the unfinished backup unit %@ stays: %@", stamp, dropError ?: @"?");
+    };
+    if (failure) {
+        for (NSUInteger i = 0; i < count; i++) wq_mutation_close(&mutations[i]);
+        dropUnit();
+        wq_log(@"delete: %@ -> nothing deleted, the backup of %@ failed: %@", path, failedName, failure);
+        if (errorText) {
+            NSString *skipped = wq_sqlite_family_skipped_text(failedName);
+            *errorText = [failedName isEqualToString:name] ? failure : [NSString stringWithFormat:@"%@ (%@)", skipped, failure];
+        }
+        return NO;
+    }
+    // All backed up: the database goes first, then its companions. A
+    // companion that then can't go is reported; the unit restores the set.
+    NSMutableArray<NSString *> *gone = [NSMutableArray new];
+    NSString *removeError = nil;
+    NSUInteger i = 0;
+    for (; i < count; i++) {
+        const char *memberName = opened[i].lastPathComponent.fileSystemRepresentation;
+        int rc = -1, err = 0;
+        if (wq_entry_is(mutations[i].parent, memberName, &mutations[i].before)) {
+            rc = wq_unlinkat_granted(mutations[i].parent, memberName, 0, opened[i]);
+            err = errno;
+        } else {
+            wq_selection_changed(&removeError);
+        }
+        wq_mutation_close(&mutations[i]);
+        if (rc != 0) {
+            if (!removeError) removeError = wq_errno(err);
+            break;
+        }
+        if (i > 0) [gone addObject:opened[i]];
+    }
+    for (NSUInteger rest = i + 1; rest < count; rest++) wq_mutation_close(&mutations[rest]);
+    if (i == 0) {   // the database itself is still there: nothing to restore
+        dropUnit();
+        wq_log(@"delete: %@ -> %@", path, removeError ?: @"failed");
+        if (errorText) *errorText = removeError;
+        return NO;
+    }
+    if (i < count) {
+        NSString *companion = opened[i].lastPathComponent;
+        wq_log(@"delete: %@ -> deleted, but %@ failed: %@", path, companion, removeError ?: @"?");
+        if (errorText) *errorText = WQLocalizedFormat(@"%@ was deleted, but %@ of the same SQLite database could not be: %@", name, companion, removeError ?: WQLocalized(@"failed"));
+        if (alsoDeleted) *alsoDeleted = gone;
+        return NO;
+    }
+    wq_log(@"delete: %@ with %@ -> OK (one backup unit %@)", path,
+           [[gone valueForKey:@"lastPathComponent"] componentsJoinedByString:@", "], stamp);
+    if (alsoDeleted) *alsoDeleted = gone;
+    return YES;
 }
 
 // Source-identity guard for rename and move: `name` in `from` must be the

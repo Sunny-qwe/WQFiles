@@ -25,6 +25,7 @@
 "Backups" = "Yedekler";
 "Log" = "Günlük";
 "Home" = "Ana Sayfa";
+"Home (Apple’s app)" = "Ev";
 "Loading…" = "Yükleniyor…";
 "Open As" = "Şununla Aç";
 "Plist Editor" = "Plist Düzenleyici";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · tanımlayıcı yok";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · konteyner kimliği kullanılamıyor";
 "text" = "metin";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Lütfen bekleyin…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ yerinde üzerine yazılacak. Mevcut sürümün yedeği önce Yedekler'e alınır.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "Uygulama grubunu yedekle";
 "Back up ${bundleID}" = "Uygulama verilerini yedekle: ${bundleID}";
 "Back up the App Group ${groupID}" = "Uygulama grubunu yedekle: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulama grubu klasörünü yedekler ve yedek klasörünü döndürür. Bazı uygulamalar verilerinin çoğunu bir grupta tutar. WQ Files ayarlarında “Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulamanın Documents ve Library klasörlerini yedekler ve yedek klasörünü döndürür. WQ Files ayarlarında “Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulama grubu klasörünü yedekler ve yedek klasörünü döndürür. Bazı uygulamalar verilerinin çoğunu bir grupta tutar. WQ Files ayarlarında “Kestirmelerin Dosyaları Okumasına İzin Ver + Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulamanın Documents ve Library klasörlerini yedekler ve yedek klasörünü döndürür. WQ Files ayarlarında “Kestirmelerin Dosyaları Okumasına İzin Ver + Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
 "Backup" = "Yedek";
 "Clean App Caches" = "Uygulama önbelleğini temizle";
 "Clean the caches of ${bundleID}" = "Uygulama önbelleğini temizle: ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "Erişim Yolu";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Dosyalara hangi sandbox atlatma yöntemi ulaşır. Otomatik, worse_query kullanır ve hotd0g'ye geri döner; hotd0g tercih et önce hotd0g'yi dener; yalnızca worse_query asla kullanmaz. iOS 16/17/18'de worse_query yoktur, bu nedenle her zaman hotd0g kullanılır (iOS 18'de bir FileProvider taşıyıcısı gerekir; iOS 16/17'de gerekmez). worse_query'nin çalıştığı yerlerde hotd0g tercih et, hotd0g'nin taşıyıcısı yoksa worse_query kullanmaya devam eder, böylece hiçbir zaman klasör istemez.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Dosyalara hangi sandbox atlatma yöntemi ulaşır. Otomatik, worse_query kullanır ve hotd0g'ye geri döner; hotd0g tercih et önce hotd0g'yi dener; yalnızca worse_query asla kullanmaz. iOS 15/16/17/18'de worse_query yoktur, bu nedenle her zaman hotd0g kullanılır (iOS 18'de bir FileProvider taşıyıcısı gerekir; iOS 15/16/17'de gerekmez). worse_query'nin çalıştığı yerlerde hotd0g tercih et, hotd0g'nin taşıyıcısı yoksa worse_query kullanmaya devam eder, böylece hiçbir zaman klasör istemez.";
 "hotd0g Can't Connect" = "hotd0g Bağlanamıyor";
 "%@\n\nSee Log for details." = "%@\n\nAyrıntılar için Log'a bakın.";
 "Using worse_query" = "worse_query kullanılıyor";
@@ -1357,13 +1357,13 @@
 "Testing hotd0g" = "hotd0g test ediliyor";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts'a bağlanılıyor ve uygulama klasörleri listeleniyor…";
 "Set Up hotd0g Without iCloud" = "hotd0g'yi iCloud olmadan kur";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone altında herhangi bir klasör seçin. WQ Files, hotd0g için FileProvider yer imini kaydeder; klasörün kendisi okunmaz, kopyalanmaz veya değiştirilmez. Bunu yalnızca kaydedilen yer imi çalışmayı bırakırsa tekrar yapmanız gerekir.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "“iPhone'umda” altında herhangi bir klasör seçin. WQ Files, hotd0g için FileProvider yer imini kaydeder; klasörün kendisi okunmaz, kopyalanmaz veya değiştirilmez. Bunu yalnızca kaydedilen yer imi çalışmayı bırakırsa tekrar yapmanız gerekir.";
 "Choose Folder" = "Klasör Seç";
 "Local Setup Failed" = "Yerel Kurulum Başarısız";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Seçilen öğe bir FileProvider yer imi sağlamadı. On My iPhone altında veya başka bir dosya sağlayıcısında bir klasör seçin. Ayrıntılar için Log'a bakın.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Seçilen öğe bir FileProvider yer imi sağlamadı. “iPhone'umda” altında veya başka bir dosya sağlayıcısında bir klasör seçin. Ayrıntılar için Log'a bakın.";
 "hotd0g Still Can't Connect" = "hotd0g Hâlâ Bağlanamıyor";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Taşıyıcı kaydedildi, ancak hotd0g bir klasörü listeleyemedi: %@\n\nAyrıntılar için Log'a bakın.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g yerel kurulumu: iOS 18 ve iOS 27'de hotd0g bir FileProvider yer imi gerektirir; iOS 16/17'de gerekmez. iCloud Drive kapalıyken On My iPhone altında bir klasörü bir kez seçin; seçilen klasör okunmaz. worse_query'nin zaten çalıştığı yerlerde bu isteğe bağlıdır — yalnızca hotd0g'nin daha hızlı doğrudan listelemesi içindir. iOS 18 ve yamalı iOS 27.3'te WQ Files, tüm dosyaları taramak yerine uygulama klasörlerini hotd0g üzerinden listeler.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g yerel kurulumu: iOS 18 ve iOS 27'de hotd0g bir FileProvider yer imi gerektirir; iOS 15/16/17'de gerekmez. iCloud Drive kapalıyken “iPhone'umda” altında bir klasörü bir kez seçin; seçilen klasör okunmaz. worse_query'nin zaten çalıştığı yerlerde bu isteğe bağlıdır — yalnızca hotd0g'nin daha hızlı doğrudan listelemesi içindir. iOS 18 ve yamalı iOS 27.3'te WQ Files, tüm dosyaları taramak yerine uygulama klasörlerini hotd0g üzerinden listeler.";
 "%@. The previous data was put back.%@" = "%@. Önceki veriler geri yüklendi.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@ ve önceki verileri geri yüklemek de başarısız oldu (%@). %@ yedeğinde; Günlüğe bakın.%@";
 "%@ Some selected backups may still exist." = "%@ Seçilen bazı yedekler hâlâ mevcut olabilir.";
@@ -1379,8 +1379,8 @@
 "Flow" = "Akış";
 "Minimal" = "Minimalist";
 "WQ Files requires iOS 15 or later." = "WQ Files, iOS 15 veya üzerini gerektirir.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok; On My iPhone altında hotd0g yerel kurulumunda bir klasör seçin";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok ve bu iOS sürümünde düz yer imi yolu reddediliyor; On My iPhone altında hotd0g yerel kurulumunda bir klasör seçin";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok; “iPhone'umda” altında hotd0g yerel kurulumunda bir klasör seçin";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok ve bu iOS sürümünde düz yer imi yolu reddediliyor; “iPhone'umda” altında hotd0g yerel kurulumunda bir klasör seçin";
 "failed" = "başarısız";
 
 /* media errors */
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu bağlantı veya özel dosya ZIP'te değil; ZIP bunları tutamaz.";
 "%@ (%lu items left out)" = "%@ (%lu öğe dışarıda bırakıldı)";
 "The property list was too large to pass to the script whole; it saw part of it." = "Özellik listesi betiğe bütün olarak verilemeyecek kadar büyüktü; betik yalnızca bir kısmını gördü.";
+"No folder needed" = "Klasör gerekmez";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "Klasör seçilemiyor";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "iOS klasör seçiciyi açmayı reddetti: WQ Files'ı yükleyen araç dosyaların seçilme biçimini değiştiriyor ve bu değişiklik klasörlerde çalışmıyor. WQ Files'ı bu dosya içe aktarma seçeneği olmadan yükleyin veya LiveContainer'da Fix File Import'u açın.";
+"%@ was removed from the Cache Cleaner" = "%@, Önbellek Temizleyici'den kaldırıldı";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "Salt okunur: XML tarihleri saniyeye yuvarlar. Plist düzenleyicide düzenleyin.";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "Silinmedi: %@, SQLite veritabanı %@ içinde henüz bulunmayan değişiklikleri tutuyor. Bunun yerine %@ dosyasını silin: dosyaları birlikte silinir ve birlikte geri yüklenir.";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "%@ silindi, ancak aynı SQLite veritabanının %@ dosyası silinemedi: %@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "İçe aktarılmadı: %@, burada zaten bulunan SQLite veritabanı %@ parçası olurdu. Veritabanıyla birlikte içe aktarın.";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "Değiştirilmedi: %@, SQLite veritabanı %@ içinde henüz bulunmayan değişiklikleri tutuyor ve bunlar içe aktarılan dosyaya uygulanırdı. Önce %@ dosyasını silin (dosyaları birlikte silinir), sonra içe aktarın.";
+"%@ appeared after the scan" = "%@ taramadan sonra ortaya çıktı";
+"%@ changed after the scan" = "%@ taramadan sonra değişti";
+"%@ no longer has the scanned container identity" = "%@ artık taranan kapsayıcı kimliğine sahip değil";
+"%@ has unsafe path ancestry" = "%@ güvenli olmayan bir üst yola sahip";
+"identity changed" = "kimlik değişti";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "“%@”, Önbellek Temizleyici'nin zaten her uygulama için boşalttığı %@ içinde.";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "“%1$@”, %3$@ için Önbellek Temizleyici'de zaten bulunan %2$@ ile çakışıyor. Bunu eklemek için önce onu kaldırın.";
+"Windows" = "Pencereler";
+"New Window" = "Yeni Pencere";
+"Open in New Window" = "Yeni Pencerede Aç";
+"Close Window" = "Pencereyi Kapat";
+"Close Other Windows" = "Diğer Pencereleri Kapat";
+"Too Many Windows" = "Çok Fazla Pencere";
+"You can have up to %lu windows. Close one to open another." = "En fazla %lu pencereniz olabilir. Başka birini açmak için birini kapatın.";
+"Windows with unsaved changes stay open." = "Kaydedilmemiş değişiklikleri olan pencereler açık kalır.";
+"Restore Windows" = "Pencereleri Geri Yükle";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Pencereleri Geri Yükle: WQ Files yeniden başladığında tüm açık pencereler geri gelir. Kapalıyken yalnızca öndeki pencere geri gelir, o da yalnızca Son Klasörü Yeniden Aç açıksa.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "İçe aktarılmadı: %@, %@ adlı önceki bir SQLite veritabanından burada kalmış ve SQLite onu içe aktarılan dosyanın parçası olarak okurdu. Dosyayı başka bir adla içe aktarın.";
+"Edit Order…" = "Sırayı Düzenle…";

@@ -458,6 +458,9 @@ static uint32_t wq_bm_emit(NSData *src, NSUInteger hdr, uint32_t oldOff,
     if (oldOff == leafOldOff && leaf)
         return wq_bm_append(body, leafType, leaf.bytes, (uint32_t)leaf.length);
     NSNumber *seen = memo[@(oldOff)];
+    // An array that names itself or one it sits in (a damaged saved
+    // bookmark) would recurse until the stack ran out, on every grant.
+    if ((id)seen == (id)kCFNull) { *bad = YES; return 0; }
     if (seen) return seen.unsignedIntValue;
 
     BOOL ok = YES;
@@ -468,6 +471,7 @@ static uint32_t wq_bm_emit(NSData *src, NSUInteger hdr, uint32_t oldOff,
 
     uint32_t newOff;
     if (type == 0x0601) {
+        memo[@(oldOff)] = (id)kCFNull;   // being emitted
         NSMutableArray *children = [NSMutableArray array];
         for (uint32_t i = 0; i + 4 <= len; i += 4) {
             uint32_t c = wq_bm_read32(src, base + 8 + i, &ok);
@@ -895,7 +899,33 @@ static void wq_hd_install_carrier(NSData *bm, NSString *blob)
 // the automatic sources above. Unlike dispatch_once, this cache can be
 // replaced after a successful picker result even when the first lookup failed.
 #if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
+static BOOL wq_hd_carrier_search(NSData **outBM, NSString **outBlob);
+
+// One search at a time, and whoever arrives during it waits for its result.
+// Before, a second caller saw "searched a moment ago" and was told there is
+// no carrier while the first was still finding one: at first launch that
+// left the app lists empty.
 static BOOL wq_hd_carrier(NSData **outBM, NSString **outBlob)
+{
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    BOOL cached = gCarrierBM.length && gCarrierBlob.length;
+    if (cached) {
+        if (outBM) *outBM = gCarrierBM;
+        if (outBlob) *outBlob = gCarrierBlob;
+    }
+    [lock unlock];
+    if (cached) return YES;
+    static NSRecursiveLock *searching;   // recursive: a search that asks again gets "searched a moment ago"
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ searching = [NSRecursiveLock new]; });
+    [searching lock];
+    BOOL ok = wq_hd_carrier_search(outBM, outBlob);
+    [searching unlock];
+    return ok;
+}
+
+static BOOL wq_hd_carrier_search(NSData **outBM, NSString **outBlob)
 {
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
@@ -1311,7 +1341,9 @@ static BOOL wq_hd_connect_attempt(NSString **outError)
     NSString *error = nil;
     NSInteger code = 0;
     BOOL ok = wq_hd_probe_connection(NO, selfBM, &conn, &proxy, &error, &code);
-    if (!ok) {
+    // A service that didn't answer within the wait won't in the next two
+    // either: one wait instead of three for everyone queued behind this.
+    if (!ok && code != -1001) {
         // A cold siriactionsd can interrupt the first connection (4097).
         usleep(code == 4097 ? 150000 : 300000);
         ok = wq_hd_probe_connection(NO, selfBM, &conn, &proxy, &error, &code);
@@ -1465,20 +1497,25 @@ static BOOL wq_hd_resolve_bookmark(NSData *bm, NSString **outPath, NSData **outS
             : [NSString stringWithFormat:@"%@ %ld", connectionError.domain, (long)connectionError.code];
         wq_log(@"hotdog: resolveBookmarkData failed (%@); dropping the connection", reason);
         [lock lock];
-        if ((id)gConnection == (id)connection) {
+        // Only the connection in use says something about the route. One
+        // that a reset or a newer connection has replaced fails here because
+        // it was closed: stamping that as a fresh failure made the new
+        // connection count as lost, and every grant fail for the retry delay.
+        BOOL current = (id)gConnection == (id)connection;
+        if (current) {
             gProxy = nil;
             gConnection = nil;
+            gHDConnected = NO;
+            gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();
+            gHDLastConnectDetail = [@"connection lost: " stringByAppendingString:reason];
+            // 4097: the connection was cut off, i.e. the service isn't running.
+            // A timeout alone doesn't say that; the next connection test decides.
+            if ([connectionError.domain isEqualToString:NSCocoaErrorDomain] && connectionError.code == 4097)
+                gHDServiceRefused = YES;
         }
-        gHDConnected = NO;
-        gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();
-        gHDLastConnectDetail = [@"connection lost: " stringByAppendingString:reason];
-        // 4097: the connection was cut off, i.e. the service isn't running.
-        // A timeout alone doesn't say that; the next connection test decides.
-        if ([connectionError.domain isEqualToString:NSCocoaErrorDomain] && connectionError.code == 4097)
-            gHDServiceRefused = YES;
         [lock unlock];
         [connection invalidate];
-        wq_hd_set_status([@"connection lost: " stringByAppendingString:reason]);
+        if (current) wq_hd_set_status([@"connection lost: " stringByAppendingString:reason]);
         if (outError) *outError = timedOut ? @"resolveBookmarkData got no reply" : reason;
         return NO;
     }
@@ -1671,13 +1708,21 @@ static int64_t wq_hd_try_fid(NSString *canonical, NSString **outError)
     if (!wq_hd_openable(canonical)) {
         if (outError) *outError = [NSString stringWithFormat:@"fid=%llu token didn't open the path", ino];
         wq_hd_release(handle);
+        // The remembered number may belong to a folder that was since
+        // removed and made again: forget it, so the next try looks it up
+        // instead of failing the same way until the app is restarted.
+        NSRecursiveLock *lock = wq_hd_lock();
+        [lock lock];
+        [gHDKnownInodes removeObjectForKey:canonical];
+        [lock unlock];
         return -5;
     }
     return handle;
 }
 
 // The daemon can resolve a plain bookmark of a path it can reach even when we
-// cannot make a FileProvider identifier for it.
+// cannot make a FileProvider identifier for it. On iOS 15-17 this needs no
+// carrier at all; from iOS 18 it is refused for the container paths.
 static int64_t wq_hd_try_plain(NSString *canonical, NSString **outError)
 {
     NSData *bm = nil;
@@ -1750,6 +1795,11 @@ WQHotdogServiceState wq_hotdog_probe_service(NSTimeInterval *seconds, NSString *
     return WQHotdogServiceUnknown;
 }
 
+BOOL wq_hotdog_plain_bookmark_available(void)
+{
+    return WQHotdogPlainBookmarkAvailableForVersion(NSProcessInfo.processInfo.operatingSystemVersion.majorVersion);
+}
+
 BOOL wq_hotdog_available(void)
 {
     NSRecursiveLock *lock = wq_hd_lock();
@@ -1775,7 +1825,7 @@ int64_t wq_hotdog_token(NSString *path)
         return -2;
     }
     // The forged routes (Photos "../", LocalStorage fid=) need a carrier. The
-    // plain bookmark doesn't: on iOS 16/17 the daemon resolves it with no
+    // plain bookmark doesn't: on iOS 15/16/17 the daemon resolves it with no
     // carrier at all, so it is always tried. Without a carrier, skip the
     // forged routes instead of failing each one per folder (a device log on
     // iOS 27.0.1 showed 1,154 such failures with Prefer hotd0g).
@@ -1856,6 +1906,11 @@ static id wq_hd_take_connection(void) { return nil; }
 static void wq_hd_close_connection(id connection) { (void)connection; }
 
 BOOL wq_hotdog_entitled(void) { return NO; }
+
+BOOL wq_hotdog_plain_bookmark_available(void)
+{
+    return WQHotdogPlainBookmarkAvailableForVersion(NSProcessInfo.processInfo.operatingSystemVersion.majorVersion);
+}
 
 BOOL wq_hotdog_available(void) { return NO; }
 BOOL wq_hotdog_service_refused(void) { return gHDServiceRefused; }

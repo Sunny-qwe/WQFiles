@@ -25,6 +25,7 @@
 "Backups" = "备份";
 "Log" = "日志";
 "Home" = "首页";
+"Home (Apple’s app)" = "家庭";
 "Loading…" = "正在载入…";
 "Open As" = "打开方式";
 "Plist Editor" = "Plist 编辑器";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · 无标识符";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · 容器标识不可用";
 "text" = "文本";
-"Home.Button" = "首页";
 "Please wait…" = "请稍候…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "将原地覆盖 %@。当前版本会先备份到“备份”。";
 "%@, %@" = "%@，%@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "备份应用组";
 "Back up ${bundleID}" = "备份应用数据：${bundleID}";
 "Back up the App Group ${groupID}" = "备份应用组：${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用组的文件夹，并返回备份文件夹。某些应用将大部分数据存储在应用组中。 需要在 WQ Files 的设置中开启“允许快捷指令更改文件”。";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用的 Documents 和 Library，并返回备份文件夹。 需要在 WQ Files 的设置中开启“允许快捷指令更改文件”。";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用组的文件夹，并返回备份文件夹。某些应用将大部分数据存储在应用组中。 需要在 WQ Files 的设置中开启“允许快捷指令读取文件 + 允许快捷指令更改文件”。";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用的 Documents 和 Library，并返回备份文件夹。 需要在 WQ Files 的设置中开启“允许快捷指令读取文件 + 允许快捷指令更改文件”。";
 "Backup" = "备份";
 "Clean App Caches" = "清理应用缓存";
 "Clean the caches of ${bundleID}" = "清理应用缓存：${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "访问途径";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "选择用于访问文件的沙盒逃逸方式。自动会使用 worse_query，失败时回退到 hotd0g；优先 hotd0g 会先尝试 hotd0g；仅 worse_query 则从不使用它。在 iOS 16/17/18 上不存在 worse_query，因此始终使用 hotd0g（在 iOS 18 上需要 FileProvider 载体；iOS 16/17 不需要）。在 worse_query 可用的地方，如果 hotd0g 没有载体，优先 hotd0g 会继续使用 worse_query，因此它从不要求选择文件夹。";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "选择用于访问文件的沙盒逃逸方式。自动会使用 worse_query，失败时回退到 hotd0g；优先 hotd0g 会先尝试 hotd0g；仅 worse_query 则从不使用它。在 iOS 15/16/17/18 上不存在 worse_query，因此始终使用 hotd0g（在 iOS 18 上需要 FileProvider 载体；iOS 15/16/17 不需要）。在 worse_query 可用的地方，如果 hotd0g 没有载体，优先 hotd0g 会继续使用 worse_query，因此它从不要求选择文件夹。";
 "hotd0g Can't Connect" = "hotd0g 无法连接";
 "%@\n\nSee Log for details." = "%@\n\n详情请查看 Log。";
 "Using worse_query" = "正在使用 worse_query";
@@ -1357,13 +1357,13 @@
 "Testing hotd0g" = "正在测试 hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "正在连接 Siri Shortcuts 并列出应用文件夹…";
 "Set Up hotd0g Without iCloud" = "在不使用 iCloud 的情况下设置 hotd0g";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "在 On My iPhone 下选择任意文件夹。WQ Files 会为其保存 hotd0g 的 FileProvider 书签；该文件夹本身不会被读取、复制或更改。只有当保存的书签失效时，你才需要再次执行此操作。";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "在 “我的 iPhone” 下选择任意文件夹。WQ Files 会为其保存 hotd0g 的 FileProvider 书签；该文件夹本身不会被读取、复制或更改。只有当保存的书签失效时，你才需要再次执行此操作。";
 "Choose Folder" = "选择文件夹";
 "Local Setup Failed" = "本地设置失败";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "所选项目未提供 FileProvider 书签。请在 On My iPhone 或其他文件提供程序下选择一个文件夹。详情请查看 Log。";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "所选项目未提供 FileProvider 书签。请在 “我的 iPhone” 或其他文件提供程序下选择一个文件夹。详情请查看 Log。";
 "hotd0g Still Can't Connect" = "hotd0g 仍无法连接";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "载体已保存，但 hotd0g 无法列出文件夹：%@\n\n详情请查看 Log。";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g 本地设置：在 iOS 18 和 iOS 27 上，hotd0g 需要 FileProvider 书签；iOS 16/17 不需要。关闭 iCloud 云盘时，请在 On My iPhone 下选择一个文件夹，只需一次；所选文件夹不会被读取。在 worse_query 已可用的地方，这是可选的——仅用于 hotd0g 更快的直接列表。在 iOS 18 和已修补的 iOS 27.3 上，WQ Files 通过 hotd0g 列出应用文件夹，而不是扫描所有文件。";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g 本地设置：在 iOS 18 和 iOS 27 上，hotd0g 需要 FileProvider 书签；iOS 15/16/17 不需要。关闭 iCloud 云盘时，请在 “我的 iPhone” 下选择一个文件夹，只需一次；所选文件夹不会被读取。在 worse_query 已可用的地方，这是可选的——仅用于 hotd0g 更快的直接列表。在 iOS 18 和已修补的 iOS 27.3 上，WQ Files 通过 hotd0g 列出应用文件夹，而不是扫描所有文件。";
 "%@. The previous data was put back.%@" = "%@。之前的数据已放回。%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@，并且放回之前的数据也失败了（%@）。它位于备份 %@ 中；请查看日志。%@";
 "%@ Some selected backups may still exist." = "%@ 部分所选备份可能仍然存在。";
@@ -1379,8 +1379,8 @@
 "Flow" = "流式";
 "Minimal" = "极简";
 "WQ Files requires iOS 15 or later." = "WQ Files 需要 iOS 15 或更高版本。";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体；请在 hotd0g 本地设置中的 On My iPhone 下选择一个文件夹";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体，并且在此 iOS 版本上普通书签途径被拒绝；请在 hotd0g 本地设置中的 On My iPhone 下选择一个文件夹";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体；请在 hotd0g 本地设置中的 “我的 iPhone” 下选择一个文件夹";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体，并且在此 iOS 版本上普通书签途径被拒绝；请在 hotd0g 本地设置中的 “我的 iPhone” 下选择一个文件夹";
 "failed" = "失败";
 
 /* media errors */
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "%lu 个链接或特殊文件不在 ZIP 中；ZIP 无法保存它们。";
 "%@ (%lu items left out)" = "%@（%lu 项未包含）";
 "The property list was too large to pass to the script whole; it saw part of it." = "属性列表太大，无法完整传给脚本；脚本只看到了其中一部分。";
+"No folder needed" = "不需要文件夹";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "无法选择文件夹";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "iOS 拒绝打开文件夹选择器：安装 WQ Files 的工具改变了选择文件的方式，而这种改变不适用于文件夹。请在不启用该文件导入选项的情况下安装 WQ Files，或在 LiveContainer 中打开 Fix File Import。";
+"%@ was removed from the Cache Cleaner" = "%@ 已从缓存清理中移除";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "只读：XML 会把日期舍入到秒。请在 plist 编辑器中编辑。";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "未删除：%@ 包含 SQLite 数据库 %@ 中尚未写入的更改。请改为删除 %@：其文件会一起删除、一起恢复。";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "已删除 %@，但无法删除同一 SQLite 数据库的 %@：%@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "未导入：%@ 会成为此处已有的 SQLite 数据库 %@ 的一部分。请将它与其数据库一起导入。";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "未替换：%@ 包含 SQLite 数据库 %@ 中尚未写入的更改，这些更改会应用到导入的文件。请先删除 %@（其文件会一起删除），然后再导入。";
+"%@ appeared after the scan" = "%@ 在扫描后出现";
+"%@ changed after the scan" = "%@ 在扫描后已更改";
+"%@ no longer has the scanned container identity" = "%@ 已不再是扫描时的容器";
+"%@ has unsafe path ancestry" = "%@ 的上级路径不安全";
+"identity changed" = "身份已更改";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "“%@”位于 %@ 中，缓存清理已会为每个 App 清空它。";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "“%@”与 %@ 重叠，后者已在 %@ 的缓存清理中。请先移除它，再添加此项。";
+"Windows" = "窗口";
+"New Window" = "新建窗口";
+"Open in New Window" = "在新窗口中打开";
+"Close Window" = "关闭窗口";
+"Close Other Windows" = "关闭其他窗口";
+"Too Many Windows" = "窗口过多";
+"You can have up to %lu windows. Close one to open another." = "最多可以打开 %lu 个窗口。关闭一个窗口后才能打开新窗口。";
+"Windows with unsaved changes stay open." = "有未保存更改的窗口会保持打开。";
+"Restore Windows" = "恢复窗口";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "恢复窗口：再次启动 WQ Files 时，所有打开的窗口都会回来。关闭时，只有最前面的窗口会回来，而且仅在开启“重新打开上次的文件夹”时。";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "未导入：%@ 是此前名为 %@ 的 SQLite 数据库留下的文件，SQLite 会把它当作导入文件的一部分读取。请用其他名称导入该文件。";
+"Edit Order…" = "编辑顺序…";

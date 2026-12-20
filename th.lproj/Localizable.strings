@@ -25,6 +25,7 @@
 "Backups" = "ข้อมูลสำรอง";
 "Log" = "บันทึก";
 "Home" = "หน้าหลัก";
+"Home (Apple’s app)" = "บ้าน";
 "Loading…" = "กำลังโหลด…";
 "Open As" = "เปิดเป็น";
 "Plist Editor" = "ตัวแก้ไข Plist";
@@ -670,7 +671,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · ไม่มีตัวระบุ";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · ไม่มีข้อมูลตัวตนคอนเทนเนอร์";
 "text" = "ข้อความ";
-"Home.Button" = "Home.Button";
 "Please wait…" = "โปรดรอ…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ จะถูกเขียนทับที่เดิม เวอร์ชันปัจจุบันจะถูกสำรองไปยังข้อมูลสำรองก่อน";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1233,8 @@
 "Back Up App Group" = "สำรองข้อมูลกลุ่มแอป";
 "Back up ${bundleID}" = "สำรองข้อมูลแอป: ${bundleID}";
 "Back up the App Group ${groupID}" = "สำรองข้อมูลกลุ่มแอป: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "สำรองโฟลเดอร์ของกลุ่มแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง บางแอปเก็บข้อมูลส่วนใหญ่ไว้ในกลุ่ม ต้องเปิด “อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "สำรอง Documents และ Library ของแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง ต้องเปิด “อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "สำรองโฟลเดอร์ของกลุ่มแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง บางแอปเก็บข้อมูลส่วนใหญ่ไว้ในกลุ่ม ต้องเปิด “อนุญาตให้คำสั่งลัดอ่านไฟล์ + อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "สำรอง Documents และ Library ของแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง ต้องเปิด “อนุญาตให้คำสั่งลัดอ่านไฟล์ + อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
 "Backup" = "ข้อมูลสำรอง";
 "Clean App Caches" = "ล้างแคชของแอป";
 "Clean the caches of ${bundleID}" = "ล้างแคชของแอป: ${bundleID}";
@@ -1349,7 +1349,7 @@
 "Access Route" = "ช่องทางเข้าถึง";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "กลไกหลุดออกจากแซนด์บ็อกซ์แบบใดที่เข้าถึงไฟล์ได้ โหมดอัตโนมัติใช้ worse_query และถอยไปใช้ hotd0g; โหมด Prefer hotd0g จะลอง hotd0g ก่อน; โหมด worse_query only ไม่เคยใช้มันเลย บน iOS 16/17/18 ไม่มี worse_query ดังนั้นจึงใช้ hotd0g เสมอ (บน iOS 18 ต้องมี FileProvider carrier ส่วน iOS 16/17 ไม่ต้อง) ในที่ที่ worse_query ทำงานได้ โหมด Prefer hotd0g จะยังใช้ worse_query ต่อไปหาก hotd0g ไม่มี carrier จึงไม่เคยขอโฟลเดอร์";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "กลไกหลุดออกจากแซนด์บ็อกซ์แบบใดที่เข้าถึงไฟล์ได้ โหมดอัตโนมัติใช้ worse_query และถอยไปใช้ hotd0g; โหมด Prefer hotd0g จะลอง hotd0g ก่อน; โหมด worse_query only ไม่เคยใช้มันเลย บน iOS 15/16/17/18 ไม่มี worse_query ดังนั้นจึงใช้ hotd0g เสมอ (บน iOS 18 ต้องมี FileProvider carrier ส่วน iOS 15/16/17 ไม่ต้อง) ในที่ที่ worse_query ทำงานได้ โหมด Prefer hotd0g จะยังใช้ worse_query ต่อไปหาก hotd0g ไม่มี carrier จึงไม่เคยขอโฟลเดอร์";
 "hotd0g Can't Connect" = "hotd0g เชื่อมต่อไม่ได้";
 "%@\n\nSee Log for details." = "%@\n\nดูรายละเอียดได้ที่ Log";
 "Using worse_query" = "กำลังใช้ worse_query";
@@ -1357,13 +1357,13 @@
 "Testing hotd0g" = "กำลังทดสอบ hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "กำลังเชื่อมต่อกับ Siri Shortcuts และแสดงรายการโฟลเดอร์ของแอป…";
 "Set Up hotd0g Without iCloud" = "ตั้งค่า hotd0g โดยไม่ใช้ iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "เลือกโฟลเดอร์ใดก็ได้ภายใต้ On My iPhone WQ Files จะบันทึก FileProvider bookmark สำหรับ hotd0g โดยโฟลเดอร์นั้นจะไม่ถูกอ่าน คัดลอก หรือแก้ไข คุณจะต้องทำอีกครั้งก็ต่อเมื่อ bookmark ที่บันทึกไว้ใช้งานไม่ได้แล้ว";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "เลือกโฟลเดอร์ใดก็ได้ภายใต้ “ใน iPhone ของฉัน” WQ Files จะบันทึก FileProvider bookmark สำหรับ hotd0g โดยโฟลเดอร์นั้นจะไม่ถูกอ่าน คัดลอก หรือแก้ไข คุณจะต้องทำอีกครั้งก็ต่อเมื่อ bookmark ที่บันทึกไว้ใช้งานไม่ได้แล้ว";
 "Choose Folder" = "เลือกโฟลเดอร์";
 "Local Setup Failed" = "การตั้งค่าโลคอลล้มเหลว";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "รายการที่เลือกไม่ได้ให้ FileProvider bookmark โปรดเลือกโฟลเดอร์ภายใต้ On My iPhone หรือผู้ให้บริการไฟล์อื่น ดูรายละเอียดได้ที่ Log";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "รายการที่เลือกไม่ได้ให้ FileProvider bookmark โปรดเลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” หรือผู้ให้บริการไฟล์อื่น ดูรายละเอียดได้ที่ Log";
 "hotd0g Still Can't Connect" = "hotd0g ยังคงเชื่อมต่อไม่ได้";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "บันทึก carrier แล้ว แต่ hotd0g ไม่สามารถแสดงรายการโฟลเดอร์ได้: %@\n\nดูรายละเอียดได้ที่ Log";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "ตั้งค่า hotd0g ในเครื่อง: บน iOS 18 และ iOS 27 hotd0g ต้องมี FileProvider bookmark ส่วน iOS 16/17 ไม่ต้อง เมื่อปิด iCloud Drive ให้เลือกโฟลเดอร์ภายใต้ On My iPhone หนึ่งครั้ง โดยโฟลเดอร์ที่เลือกจะไม่ถูกอ่าน ในที่ที่ worse_query ทำงานได้อยู่แล้ว ขั้นตอนนี้เป็นทางเลือก — สำหรับการแสดงรายการโดยตรงที่เร็วกว่าของ hotd0g เท่านั้น บน iOS 18 และ iOS 27.3 ที่แพตช์แล้ว WQ Files จะแสดงรายการโฟลเดอร์ของแอปผ่าน hotd0g แทนการสแกนไฟล์ทั้งหมด";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "ตั้งค่า hotd0g ในเครื่อง: บน iOS 18 และ iOS 27 hotd0g ต้องมี FileProvider bookmark ส่วน iOS 15/16/17 ไม่ต้อง เมื่อปิด iCloud Drive ให้เลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” หนึ่งครั้ง โดยโฟลเดอร์ที่เลือกจะไม่ถูกอ่าน ในที่ที่ worse_query ทำงานได้อยู่แล้ว ขั้นตอนนี้เป็นทางเลือก — สำหรับการแสดงรายการโดยตรงที่เร็วกว่าของ hotd0g เท่านั้น บน iOS 18 และ iOS 27.3 ที่แพตช์แล้ว WQ Files จะแสดงรายการโฟลเดอร์ของแอปผ่าน hotd0g แทนการสแกนไฟล์ทั้งหมด";
 "%@. The previous data was put back.%@" = "%@. ข้อมูลก่อนหน้าถูกนำกลับคืนแล้ว%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@ และการนำข้อมูลก่อนหน้ากลับคืนก็ล้มเหลวเช่นกัน (%@) ข้อมูลอยู่ในแบ็กอัป %@; ดูที่บันทึก%@";
 "%@ Some selected backups may still exist." = "%@ แบ็กอัปที่เลือกไว้อาจยังมีอยู่";
@@ -1379,8 +1379,8 @@
 "Flow" = "โฟลว์";
 "Minimal" = "มินิมอล";
 "WQ Files requires iOS 15 or later." = "WQ Files ต้องใช้ iOS 15 ขึ้นไป";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier; เลือกโฟลเดอร์ภายใต้ On My iPhone ในการตั้งค่าโลคอลของ hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier และเส้นทาง bookmark แบบธรรมดาถูกปฏิเสธใน iOS เวอร์ชันนี้; เลือกโฟลเดอร์ภายใต้ On My iPhone ในการตั้งค่าโลคอลของ hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier; เลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” ในการตั้งค่าโลคอลของ hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier และเส้นทาง bookmark แบบธรรมดาถูกปฏิเสธใน iOS เวอร์ชันนี้; เลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” ในการตั้งค่าโลคอลของ hotd0g";
 "failed" = "ล้มเหลว";
 
 /* media errors */
@@ -1425,3 +1425,33 @@
 "%lu links or special files are not in the ZIP; a ZIP can't hold them." = "ลิงก์หรือไฟล์พิเศษ %lu รายการไม่อยู่ใน ZIP เพราะ ZIP เก็บไว้ไม่ได้";
 "%@ (%lu items left out)" = "%@ (ละไว้ %lu รายการ)";
 "The property list was too large to pass to the script whole; it saw part of it." = "รายการคุณสมบัติใหญ่เกินกว่าจะส่งให้สคริปต์ทั้งหมด สคริปต์จึงเห็นเพียงบางส่วน";
+"No folder needed" = "ไม่ต้องใช้โฟลเดอร์";
+
+/* Folder pickers refused by a forced-copy import fix (#122) */
+"Can't Choose a Folder" = "เลือกโฟลเดอร์ไม่ได้";
+"iOS refused to open the folder picker: the tool that installed WQ Files changes how files are picked, and that change doesn't work for folders. Install WQ Files without that file-import option, or in LiveContainer turn on Fix File Import." = "iOS ปฏิเสธการเปิดตัวเลือกโฟลเดอร์: เครื่องมือที่ติดตั้ง WQ Files เปลี่ยนวิธีเลือกไฟล์ และการเปลี่ยนนั้นใช้กับโฟลเดอร์ไม่ได้ ติดตั้ง WQ Files โดยไม่มีตัวเลือกการนำเข้าไฟล์นั้น หรือเปิด Fix File Import ใน LiveContainer";
+"%@ was removed from the Cache Cleaner" = "นำ %@ ออกจากตัวล้างแคชแล้ว";
+"Read only: XML would round its dates to the second. Edit it in the plist editor." = "อ่านอย่างเดียว: XML จะปัดวันที่เป็นวินาที แก้ไขในตัวแก้ไข plist แทน";
+"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together." = "ไม่ได้ลบ: %@ มีการเปลี่ยนแปลงของฐานข้อมูล SQLite %@ ที่ยังไม่อยู่ในฐานข้อมูล ให้ลบ %@ แทน: ไฟล์ของฐานข้อมูลจะถูกลบและกู้คืนพร้อมกัน";
+"%@ was deleted, but %@ of the same SQLite database could not be: %@" = "ลบ %@ แล้ว แต่ลบ %@ ของฐานข้อมูล SQLite เดียวกันไม่ได้: %@";
+"Not imported: %@ would become part of the SQLite database %@ that is already here. Import it together with its database." = "ไม่ได้นำเข้า: %@ จะกลายเป็นส่วนหนึ่งของฐานข้อมูล SQLite %@ ที่อยู่ที่นี่แล้ว ให้นำเข้าพร้อมกับฐานข้อมูลของไฟล์นั้น";
+"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import." = "ไม่ได้แทนที่: %@ มีการเปลี่ยนแปลงของฐานข้อมูล SQLite %@ ที่ยังไม่อยู่ในฐานข้อมูล และจะถูกนำไปใช้กับไฟล์ที่นำเข้า ให้ลบ %@ ก่อน (ไฟล์ของฐานข้อมูลจะถูกลบพร้อมกัน) แล้วจึงนำเข้า";
+"%@ appeared after the scan" = "%@ ปรากฏขึ้นหลังการสแกน";
+"%@ changed after the scan" = "%@ เปลี่ยนไปหลังการสแกน";
+"%@ no longer has the scanned container identity" = "%@ ไม่มีตัวตนคอนเทนเนอร์ที่สแกนไว้แล้ว";
+"%@ has unsafe path ancestry" = "%@ มีเส้นทางระดับบนที่ไม่ปลอดภัย";
+"identity changed" = "ตัวตนเปลี่ยนไป";
+"“%@” is inside %@, which the Cache Cleaner already empties for every app." = "“%@” อยู่ใน %@ ซึ่งตัวล้างแคชล้างให้ทุกแอปอยู่แล้ว";
+"“%@” overlaps %@, which is already in the Cache Cleaner for %@. Remove that one first to add this one." = "“%@” ซ้อนทับกับ %@ ที่อยู่ในตัวล้างแคชสำหรับ %@ แล้ว ให้เอาอันนั้นออกก่อนเพื่อเพิ่มอันนี้";
+"Windows" = "หน้าต่าง";
+"New Window" = "หน้าต่างใหม่";
+"Open in New Window" = "เปิดในหน้าต่างใหม่";
+"Close Window" = "ปิดหน้าต่าง";
+"Close Other Windows" = "ปิดหน้าต่างอื่น";
+"Too Many Windows" = "หน้าต่างมากเกินไป";
+"You can have up to %lu windows. Close one to open another." = "คุณเปิดได้สูงสุด %lu หน้าต่าง ปิดหนึ่งหน้าต่างเพื่อเปิดหน้าต่างอื่น";
+"Windows with unsaved changes stay open." = "หน้าต่างที่มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะยังคงเปิดอยู่";
+"Restore Windows" = "คืนค่าหน้าต่าง";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "คืนค่าหน้าต่าง: หน้าต่างที่เปิดอยู่ทั้งหมดจะกลับมาเมื่อเปิด WQ Files อีกครั้ง เมื่อปิดไว้ จะกลับมาเฉพาะหน้าต่างด้านหน้า และเฉพาะเมื่อเปิด \"เปิดโฟลเดอร์ล่าสุดอีกครั้ง\" ไว้";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "ไม่ได้นำเข้า: %@ หลงเหลืออยู่ที่นี่จากฐานข้อมูล SQLite เดิมชื่อ %@ และ SQLite จะอ่านเป็นส่วนหนึ่งของไฟล์ที่นำเข้า นำเข้าไฟล์ด้วยชื่ออื่น";
+"Edit Order…" = "แก้ไขลำดับ…";
