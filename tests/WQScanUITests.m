@@ -9,10 +9,13 @@
 #import "../WQDir.h"
 #import "../WQWindows.h"
 #import "../WQWebServer.h"
+#import "../WQSharing.h"
 #import "../WQPlistEditor.h"
 #import <objc/message.h>
 #include <sys/stat.h>
 #import <ImageIO/ImageIO.h>
+#import <AVKit/AVKit.h>
+#import <AVFoundation/AVFoundation.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -31,6 +34,38 @@ static void require(BOOL condition, NSString *name)
 {
     if (!condition) { mark([@"FAIL-" stringByAppendingString:name]); exit(1); }   // no crash report
     NSLog(@"PASS: %@", name);
+}
+// Runs next once host presents a controller of this class, or after `tries` half seconds.
+static void whenPresented(UIViewController *host, Class type, int tries, dispatch_block_t next)
+{
+    if ([wq_presentation_host(host).presentedViewController isKindOfClass:type] || tries <= 0) { next(); return; }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ whenPresented(host, type, tries - 1, next); });
+}
+// A two-second video of one color.
+static void writeVideo(NSString *path)
+{
+    AVAssetWriter *writer = [AVAssetWriter assetWriterWithURL:[NSURL fileURLWithPath:path] fileType:AVFileTypeMPEG4 error:nil];
+    AVAssetWriterInput *input = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:
+        @{ AVVideoCodecKey: AVVideoCodecTypeH264, AVVideoWidthKey: @320, AVVideoHeightKey: @180 }];
+    AVAssetWriterInputPixelBufferAdaptor *adaptor = [AVAssetWriterInputPixelBufferAdaptor assetWriterInputPixelBufferAdaptorWithAssetWriterInput:input sourcePixelBufferAttributes:nil];
+    [writer addInput:input];
+    require([writer startWriting], @"video-fixture-starts");
+    [writer startSessionAtSourceTime:kCMTimeZero];
+    for (int i = 0; i < 20; i++) {
+        while (!input.readyForMoreMediaData) usleep(1000);
+        CVPixelBufferRef frame = NULL;
+        CVPixelBufferCreate(NULL, 320, 180, kCVPixelFormatType_32BGRA, NULL, &frame);
+        CVPixelBufferLockBaseAddress(frame, 0);
+        memset(CVPixelBufferGetBaseAddress(frame), 0x80, CVPixelBufferGetDataSize(frame));
+        CVPixelBufferUnlockBaseAddress(frame, 0);
+        [adaptor appendPixelBuffer:frame withPresentationTime:CMTimeMake(i, 10)];
+        CVPixelBufferRelease(frame);
+    }
+    [input markAsFinished];
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    [writer finishWritingWithCompletionHandler:^{ dispatch_semaphore_signal(done); }];
+    dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+    require(writer.status == AVAssetWriterStatusCompleted, @"video-fixture-written");
 }
 static NSDictionary *result(void)
 {
@@ -342,6 +377,124 @@ static void runWifiUploadTest(void)
         });
         return;
     }
+    if ([arguments containsObject:@"save-files"]) {
+        // Save to Files copies folders as they are, says what it leaves out,
+        // opens the folder chooser and cleans up; Documents is never empty (#143).
+        NSFileManager *fm = NSFileManager.defaultManager;
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/SaveFixture"];
+        NSString *inner = [dir stringByAppendingPathComponent:@"Album/Inner"], *photo = [inner stringByAppendingPathComponent:@"photo.txt"];
+        NSString *secret = [dir stringByAppendingPathComponent:@"Album/secret.txt"], *note = [dir stringByAppendingPathComponent:@"note.txt"];
+        chmod(secret.fileSystemRepresentation, 0600);
+        [fm removeItemAtPath:dir error:nil];
+        [fm createDirectoryAtPath:inner withIntermediateDirectories:YES attributes:nil error:nil];
+        [fm createDirectoryAtPath:[dir stringByAppendingPathComponent:@"Album/Empty"] withIntermediateDirectories:YES attributes:nil error:nil];
+        for (NSString *path in @[photo, secret, note]) [@"content" writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        NSDate *old = [NSDate dateWithTimeIntervalSince1970:1000000000];
+        [fm setAttributes:@{ NSFileModificationDate: old } ofItemAtPath:photo error:nil];
+        chmod(secret.fileSystemRepresentation, 0);
+        [fm createSymbolicLinkAtPath:[dir stringByAppendingPathComponent:@"Album/link"] withDestinationPath:note error:nil];
+        for (NSString *name in [fm contentsOfDirectoryAtPath:documents error:nil]) if (![name hasPrefix:@"."]) [fm removeItemAtPath:[documents stringByAppendingPathComponent:name] error:nil];
+        wq_show_in_files_app();
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"SaveFixture"];
+        self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:folder];
+        [self.window makeKeyAndVisible];
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t block) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), block);
+        };
+        NSArray<NSString *> *(^exports)(void) = ^NSArray<NSString *> * {
+            NSMutableArray *found = [NSMutableArray new];
+            for (NSString *name in [fm contentsOfDirectoryAtPath:NSTemporaryDirectory() error:nil])
+                if ([name hasPrefix:@"WQShare-"]) [found addObject:[NSTemporaryDirectory() stringByAppendingPathComponent:name]];
+            return found;
+        };
+        for (NSString *stale in exports()) [fm removeItemAtPath:stale error:nil];
+        later(1.0, ^{
+            require([fm fileExistsAtPath:wq_backup_root()], @"documents-not-empty");
+            ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"enterFileSelection"));
+            ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"selectAllFiles"));
+            later(1.0, ^{
+                mark(@"save-files-bar");
+                later(3.0, ^{
+                    ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"saveSelectedToFiles"));
+                    later(2.5, ^{
+                        UIAlertController *ask = (UIAlertController *)wq_presentation_host(folder).presentedViewController;
+                        require([ask isKindOfClass:UIAlertController.class] && ask.actions.count == 2 && [ask.message containsString:@"2"], @"save-files-says-what-is-left-out");
+                        NSString *out = exports().firstObject;
+                        NSString *copied = [out stringByAppendingPathComponent:@"Album/Inner/photo.txt"];
+                        require([[NSString stringWithContentsOfFile:copied encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"content"], @"save-files-copies-folders");
+                        require([[fm attributesOfItemAtPath:copied error:nil].fileModificationDate isEqualToDate:old], @"save-files-keeps-dates");
+                        require([fm fileExistsAtPath:[out stringByAppendingPathComponent:@"Album/Empty"]] && [fm fileExistsAtPath:[out stringByAppendingPathComponent:@"note.txt"]], @"save-files-copies-everything");
+                        require(![fm fileExistsAtPath:[out stringByAppendingPathComponent:@"Album/secret.txt"]] &&
+                                ![fm attributesOfItemAtPath:[out stringByAppendingPathComponent:@"Album/link"] error:nil], @"save-files-leaves-out");
+                        void (^handler)(UIAlertAction *) = [ask.actions[1] valueForKey:@"handler"];
+                        [folder dismissViewControllerAnimated:NO completion:^{ handler(ask.actions[1]); }];
+                        // The system's chooser takes a while the first time it is used.
+                        whenPresented(folder, UIDocumentPickerViewController.class, 40, ^{
+                            UIDocumentPickerViewController *picker = (UIDocumentPickerViewController *)wq_presentation_host(folder).presentedViewController;
+                            require([picker isKindOfClass:UIDocumentPickerViewController.class] && picker.delegate, @"save-files-asks-where");
+                            mark(@"save-files-picker");
+                            later(4.0, ^{
+                                [picker.delegate documentPickerWasCancelled:picker];
+                                [folder dismissViewControllerAnimated:NO completion:nil];
+                                later(1.0, ^{
+                                    require(exports().count == 0, @"save-files-cleans-up");
+                                    require([fm fileExistsAtPath:photo] && [fm fileExistsAtPath:note], @"save-files-keeps-the-originals");
+                                    mark(@"save-files-done");
+                                });
+                            });
+                        });
+                    });
+                });
+            });
+        });
+        return;
+    }
+    if ([arguments containsObject:@"move-bar"]) {
+        // A very long name stays clear of Cancel and Move Here (#141).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"BarTo"];
+        [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"WQMoveHintShown"];
+        NSString *name = [[@"" stringByPaddingToLength:200 withString:@"A very long file name " startingAtIndex:0] stringByAppendingString:@".mp4"];
+        NSString *file = [[documents stringByAppendingPathComponent:@"BarFrom"] stringByAppendingPathComponent:name];
+        [NSFileManager.defaultManager createDirectoryAtPath:file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        require([@"x" writeToFile:file atomically:YES encoding:NSUTF8StringEncoding error:nil], @"move-bar-fixture");
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"BarTo"];
+        self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:folder];
+        [self.window makeKeyAndVisible];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            ((void (*)(id, SEL, NSArray *, NSArray *))objc_msgSend)(folder, NSSelectorFromString(@"startMove:identities:"), @[file], @[wq_item_identity(file)]);
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                // Where a label with this text is drawn. Searched in the whole
+                // window: iOS 26 draws the items outside the toolbar's view.
+                CGRect (^place)(NSString *) = ^CGRect(NSString *text) {
+                    NSMutableArray<UIView *> *views = [NSMutableArray arrayWithObject:self.window];
+                    while (views.count) {
+                        UIView *view = views.firstObject;
+                        [views removeObjectAtIndex:0];
+                        if ([view isKindOfClass:UILabel.class] && [((UILabel *)view).text isEqualToString:text]) return [view convertRect:view.bounds toView:nil];
+                        [views addObjectsFromArray:view.subviews];
+                    }
+                    return CGRectNull;
+                };
+                CGRect cancel = place(WQLocalized(@"Cancel")), here = place(WQLocalized(@"Move Here"));
+                CGRect moving = place(WQLocalizedFormat(@"Moving “%@”", name));
+                NSLog(@"move bar: cancel %@ name %@ here %@", NSStringFromCGRect(cancel), NSStringFromCGRect(moving), NSStringFromCGRect(here));
+                mark(@"move-bar-shown");
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    require(!CGRectIsNull(cancel) && !CGRectIsNull(here) && !CGRectIsNull(moving), @"move-bar-has-all-three");
+                    require(moving.size.width >= 30, @"move-bar-name-is-shown");
+                    require(!CGRectIntersectsRect(cancel, moving) && !CGRectIntersectsRect(here, moving), @"move-bar-name-covers-nothing");
+                    require(CGRectContainsRect(self.window.bounds, cancel) && CGRectContainsRect(self.window.bounds, here), @"move-bar-buttons-on-screen");
+                    UIView *hit = [self.window hitTest:CGPointMake(CGRectGetMidX(cancel), CGRectGetMidY(cancel)) withEvent:nil];
+                    require(hit && ![hit isDescendantOfView:folder.view], @"move-bar-cancel-is-tappable");
+                    mark(@"move-bar-done");
+                });
+            });
+        });
+        return;
+    }
     if ([arguments containsObject:@"folder-actions"]) {
         // The first-time Move note, Rename first in the menu, the Parent Folder
         // button, Delete Permanently and App Data waiting for a pull (#135, #138).
@@ -590,6 +743,136 @@ static void runWifiUploadTest(void)
         });
         return;
     }
+    if ([arguments containsObject:@"viewer"]) {
+        // Pictures zoom and open in full screen, videos too, and both close in
+        // one step (#140).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"Viewer"];
+        [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
+        [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+        format.scale = 1;
+        UIImage *photo = [[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(1200, 800) format:format] imageWithActions:^(UIGraphicsImageRendererContext *ctx) {
+            for (int x = 0; x < 12; x++) for (int y = 0; y < 8; y++) {
+                [[UIColor colorWithHue:x / 12.0 saturation:0.4 + y / 14.0 brightness:0.9 alpha:1] setFill];
+                [ctx fillRect:CGRectMake(x * 100, y * 100, 96, 96)];
+            }
+        }];
+        [UIImagePNGRepresentation(photo) writeToFile:[dir stringByAppendingPathComponent:@"1.png"] atomically:YES];
+        // Starts like a JPEG, but isn't one that can be shown.
+        NSMutableData *broken = [NSMutableData dataWithBytes:"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01" length:13];
+        [broken increaseLengthBy:64];
+        [broken writeToFile:[dir stringByAppendingPathComponent:@"2.jpg"] atomically:YES];
+        writeVideo([dir stringByAppendingPathComponent:@"3.mp4"]);
+        [NSFileManager.defaultManager copyItemAtPath:[dir stringByAppendingPathComponent:@"3.mp4"]
+                                              toPath:[dir stringByAppendingPathComponent:@"4.m4a"] error:nil];
+        UITabBarController *tabs = wq_windows_testing_tabs(NO);
+        self.window.rootViewController = tabs;
+        [self.window makeKeyAndVisible];
+        UINavigationController *nav = (UINavigationController *)tabs.selectedViewController;
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"Viewer"];
+        [nav pushViewController:folder animated:NO];
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t work) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), work);
+        };
+        void (^open)(NSInteger) = ^(NSInteger row) {
+            [folder tableView:folder.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:0]];
+        };
+        void (^tell)(id, NSString *) = ^(id target, NSString *name) {
+            ((void (*)(id, SEL, id))objc_msgSend)(target, NSSelectorFromString(name), nil);
+        };
+        later(2.0, ^{
+            open(0);
+            later(2.0, ^{
+                UIViewController *viewer = nav.topViewController;
+                require([NSStringFromClass(viewer.class) isEqualToString:@"WQFileViewController"], @"picture-opens");
+                UIScrollView *picture = [viewer valueForKey:@"_pictureView"];
+                UIImageView *image = [viewer valueForKey:@"_imageView"];
+                UIButton *close = [viewer valueForKey:@"_closeButton"];
+                require(nav.navigationBarHidden && !close.hidden && !picture.hidden, @"picture-opens-in-full-screen");
+                require(self.window.windowScene.statusBarManager.statusBarHidden, @"picture-hides-the-status-bar");
+                require(CGSizeEqualToSize(picture.bounds.size, self.window.bounds.size), @"picture-uses-the-whole-screen");
+                CGRect shown = [image convertRect:image.bounds toView:self.window];
+                require(fabs(CGRectGetWidth(shown) - CGRectGetWidth(self.window.bounds)) < 1 && fabs(CGRectGetMidY(shown) - CGRectGetMidY(self.window.bounds)) < 1,
+                        @"picture-fits-and-is-centered");
+                require(picture.maximumZoomScale >= 4, @"picture-can-be-zoomed");
+                mark(@"viewer-picture");
+                later(1.5, ^{
+                    ((void (*)(id, SEL, CGPoint))objc_msgSend)(picture, NSSelectorFromString(@"toggleZoomAt:"), CGPointMake(10, 10));
+                    later(1.0, ^{
+                        require(picture.zoomScale >= 2.5 && picture.contentOffset.x < 1, @"double-tap-zooms-in-there");
+                        mark(@"viewer-zoomed");
+                        later(1.5, ^{
+                            tell(viewer, @"pictureTapped:");
+                            later(1.0, ^{
+                                require(!nav.navigationBarHidden && close.hidden && !self.window.windowScene.statusBarManager.statusBarHidden, @"tap-shows-the-bars");
+                                require([viewer.navigationItem.prompt hasPrefix:@"1.png · "] && CGRectGetHeight(nav.navigationBar.bounds) < 110, @"bars-show-the-name-and-stay-small");
+                                require(picture.zoomScale >= 2.5, @"bars-keep-the-zoom");
+                                ((void (*)(id, SEL, CGPoint))objc_msgSend)(picture, NSSelectorFromString(@"toggleZoomAt:"), CGPointZero);
+                                mark(@"viewer-bars");
+                                later(1.5, ^{
+                                    require(fabs(picture.zoomScale - 1) < 0.01, @"double-tap-zooms-out");
+                                    tell(viewer, @"pictureTapped:");
+                                    later(0.5, ^{
+                                        require(nav.navigationBarHidden, @"tap-hides-the-bars");
+                                        [close sendActionsForControlEvents:UIControlEventTouchUpInside];
+                                        later(1.5, ^{
+                                            require(nav.topViewController == folder && !nav.navigationBarHidden, @"close-returns-with-the-bar");
+                                            open(1);
+                                            later(2.0, ^{
+                                                UIViewController *text = nav.topViewController;
+                                                require(text != folder && !nav.navigationBarHidden && ![[text valueForKey:@"_textView"] isHidden]
+                                                        && [[[text valueForKey:@"_textView"] text] length], @"broken-picture-shows-its-bytes-with-bars");
+                                                [nav popViewControllerAnimated:NO];
+                                                later(1.0, ^{
+                                                    open(2);
+                                                    later(2.5, ^{
+                                                        AVPlayerViewController *player = (AVPlayerViewController *)tabs.presentedViewController;
+                                                        require([player isKindOfClass:AVPlayerViewController.class] && nav.topViewController == folder, @"video-opens-in-full-screen");
+                                                        require(player.player.currentItem.status == AVPlayerItemStatusReadyToPlay && player.player.error == nil, @"video-plays");
+                                                        mark(@"viewer-video");
+                                                        later(1.5, ^{
+                                                            [player dismissViewControllerAnimated:YES completion:nil];
+                                                            later(1.5, ^{
+                                                                require(!tabs.presentedViewController && nav.topViewController == folder && !nav.navigationBarHidden, @"video-closes-in-one-step");
+                                                                // With the search field active, the video goes over the search.
+                                                                UISearchController *search = folder.navigationItem.searchController;
+                                                                search.active = YES;
+                                                                later(1.5, ^{
+                                                                    require(search.active, @"search-is-active");
+                                                                    open(2);
+                                                                    later(2.5, ^{
+                                                                        require([tabs.presentedViewController isKindOfClass:AVPlayerViewController.class] && nav.topViewController == folder, @"video-opens-over-the-search");
+                                                                        [tabs.presentedViewController dismissViewControllerAnimated:YES completion:nil];
+                                                                        later(1.5, ^{
+                                                                            require(search.active && !tabs.presentedViewController, @"search-is-still-there");
+                                                                            search.active = NO;
+                                                                            later(1.5, ^{
+                                                                                open(3);
+                                                                                later(2.0, ^{
+                                                                                    require([nav.topViewController isKindOfClass:AVPlayerViewController.class] && !nav.navigationBarHidden, @"sound-keeps-its-name");
+                                                                                    mark(@"viewer-done");
+                                                                                });
+                                                                            });
+                                                                        });
+                                                                    });
+                                                                });
+                                                            });
+                                                        });
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    });
+                                });
+                            });
+                        });
+                    });
+                });
+            });
+        });
+        return;
+    }
     if ([arguments containsObject:@"apps-list"]) {
         // The Apps list under the theme: clear rows and no line above the
         // first app, for a look.
@@ -616,6 +899,47 @@ static void runWifiUploadTest(void)
                 if (view != first.contentView && !view.hidden && view.frame.size.height <= 1.0 && view.frame.origin.y < 0.5
                     && view.frame.size.width > first.bounds.size.width / 2) edgeShown = YES;
             require(!edgeShown, @"apps-no-line-above-first-row");
+            // A running scan changes the header, not the rows, and an icon
+            // that arrives must not fade them (the text went lighter and darker).
+            NSUInteger running = [task beginFresh:YES cancel:^{}];
+            [task progress:@"Measuring 1/9…" fraction:0.1f generation:running];
+            [apps.tableView layoutIfNeeded];
+            NSArray<UITableViewCell *> *before = apps.tableView.visibleCells;
+            [task progress:@"Measuring 2/9…" fraction:0.2f generation:running];
+            [apps.tableView layoutIfNeeded];
+            NSArray<UITableViewCell *> *after = apps.tableView.visibleCells;
+            BOOL sameRows = before.count > 0 && before.count == after.count;
+            for (NSUInteger i = 0; sameRows && i < before.count; i++) sameRows = before[i] == after[i];
+            require(sameRows, @"apps-scan-progress-keeps-rows");
+            NSMutableArray<UIView *> *views = [NSMutableArray arrayWithObject:[apps.tableView headerViewForSection:0]];
+            BOOL progressShown = NO;
+            while (views.count) {
+                UIView *view = views.lastObject;
+                [views removeLastObject];
+                [views addObjectsFromArray:view.subviews];
+                if ([view isKindOfClass:UILabel.class] && [((UILabel *)view).text isEqualToString:@"Measuring 2/9…"]) progressShown = YES;
+            }
+            require(progressShown, @"apps-scan-progress-updates-header");
+            UIListContentConfiguration *stale = [UIListContentConfiguration cellConfiguration];
+            stale.text = @"stale";
+            after.firstObject.contentConfiguration = stale;
+            [NSNotificationCenter.defaultCenter postNotificationName:WQStoreIconsChangedNotification object:nil];
+            [apps.tableView layoutIfNeeded];
+            UIListContentConfiguration *fresh = (UIListContentConfiguration *)after.firstObject.contentConfiguration;
+            require([fresh.text isEqualToString:names[0]], @"apps-icons-redraw-rows");
+            BOOL fades = NO;
+            [views addObject:apps.tableView];
+            while (views.count) {
+                UIView *view = views.lastObject;
+                [views removeLastObject];
+                [views addObjectsFromArray:view.subviews];
+                if ([view isKindOfClass:UITableViewCell.class] && view.layer.animationKeys.count) fades = YES;
+            }
+            NSArray<UITableViewCell *> *redrawn = apps.tableView.visibleCells;
+            BOOL inPlace = redrawn.count == after.count;
+            for (NSUInteger i = 0; inPlace && i < after.count; i++) inPlace = redrawn[i] == after[i];
+            require(!fades && inPlace, @"apps-icons-do-not-fade-rows");
+            [task finish:@{@"rows": rows, @"note": @"", @"complete": @YES} generation:running];
             mark(@"apps-list-shown");
         });
         return;

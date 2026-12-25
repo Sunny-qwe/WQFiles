@@ -92,6 +92,21 @@ wait_marker move-asked
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/move-folder.png"
 wait_marker move-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Save to Files: files and folders without a ZIP (#143).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" save-files
+for shot in save-files-bar save-files-picker; do
+    wait_marker "$shot"
+    sleep 1
+    xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/$shot.png"
+done
+wait_marker save-files-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# A very long name doesn't cover Cancel while moving (#141).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" move-bar
+wait_marker move-bar-shown
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/move-bar.png"
+wait_marker move-bar-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # Move's first-time note, Rename first, Delete Permanently, Parent Folder, and
 # App Data that waits for a pull (#135, #138).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" folder-actions
@@ -121,6 +136,14 @@ xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" pictures
 wait_marker pictures-shown
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Pictures zoom and open in full screen, videos too (#140).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" viewer
+for shot in viewer-picture viewer-zoomed viewer-bars viewer-video; do
+    wait_marker "$shot"
+    xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/$shot.png"
+done
+wait_marker viewer-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # The Apps list under the theme.
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" apps-list
 wait_marker apps-list-shown
@@ -142,4 +165,4 @@ xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" wifi-upload
 wait_marker wifi-upload-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
-printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list, picture, folder merge and disk usage checks: PASS\nArtifacts: %s\n' "$OUT"
+printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list, picture and video viewer, folder merge, move bar, Save to Files and disk usage checks: PASS\nArtifacts: %s\n' "$OUT"

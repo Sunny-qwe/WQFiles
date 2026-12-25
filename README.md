@@ -339,6 +339,11 @@ between them.
   second time, because it can't be undone. Earlier backups stay.
 - **Select** (top right) several items to move, compress or delete them
   together.
+- **Save to Files…** (long-press menu, or **Select** and the Share button) hands files and folders to
+  the Files app as they are, without a ZIP: choose a folder on the device, in
+  iCloud Drive or on a connected drive. The originals stay. The items are
+  copied into WQ Files first, so a large folder needs that much free space;
+  what can't be read, and links, are left out, and WQ Files says so.
 - After **Show in Folder**, the arrow at the top right opens the folder above;
   Back leads to the results.
 - **Move** and **Copy to Folder…** work across apps: pick the items, open the
@@ -393,11 +398,14 @@ between them.
 - **Media player**: audio and video (mp3, m4a, wav, mp4, mov…) play in the
   system player. WQ Files streams the file to the player, so playback starts
   right away; formats that can't stream this way are copied to WQ Files'
-  temporary folder first.
-- **Text and images**: text is editable, images render, plists can also be
-  edited as XML text. Syntax colors (up to 1 MB) for XML/plist, JSON, YAML,
-  INI/TOML, CSS, SQL, Markdown, C/Objective-C, Swift, JavaScript/TypeScript,
-  Java/Kotlin, Go, Rust, Python, shell, Ruby and Lua.
+  temporary folder first. Videos open in full screen; ✕ or a swipe down closes
+  them, and pinching fills the screen.
+- **Images** open in full screen. Pinch or double-tap to zoom, tap once for the
+  name, Share and Open As, and close with ✕ or a swipe down.
+- **Text**: text is editable, plists can also be edited as XML text. Syntax
+  colors (up to 1 MB) for XML/plist, JSON, YAML, INI/TOML, CSS,
+  SQL, Markdown, C/Objective-C, Swift, JavaScript/TypeScript, Java/Kotlin, Go,
+  Rust, Python, shell, Ruby and Lua.
 
 ### Wi-Fi Sharing
 
