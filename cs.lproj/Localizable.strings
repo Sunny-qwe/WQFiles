@@ -1491,3 +1491,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Změní se jen název zobrazený ve WQ Files. Ponechte ho prázdný, aby se znovu zobrazoval původní název.";
 "Save to Files…" = "Uložit do Souborů…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Vynecháno: %lu. Tyto položky nešlo přečíst nebo jde o odkazy či speciální soubory.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Toto je součást vaší knihovny fotek, hudby nebo vyzváněcích tónů. Smazání zde může knihovnu poškodit. Pokud je to možné, smažte to v aplikaci Fotky nebo Hudba.";

@@ -1491,3 +1491,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Kun navnet, der vises i WQ Files, ændres. Lad det være tomt for at vise det oprindelige navn igen.";
 "Save to Files…" = "Gem i Arkiver…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Udeladt: %lu. Disse emner kunne ikke læses, eller de er links eller specielle filer.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Dette er en del af dit foto-, musik- eller ringetonebibliotek. Hvis du sletter det her, kan biblioteket blive beskadiget. Slet det om muligt i appen Fotos eller Musik.";

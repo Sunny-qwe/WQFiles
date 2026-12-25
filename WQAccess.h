@@ -269,8 +269,13 @@ BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber 
 BOOL wq_delete_tree_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
                                 BOOL (^_Nullable cancelled)(void), void (^_Nullable progress)(NSUInteger deleted),
                                 NSUInteger *_Nullable deleted, NSString *_Nullable *_Nullable errorText);
-// Whether a folder delete refuses this path (container roots and above).
+// Whether a folder delete refuses this path (container roots and above, and
+// the photo and music library folders).
 BOOL wq_is_protected_folder(NSString *path);
+// Media/DCIM, Media/PhotoData and Media/iTunes_Control themselves.
+BOOL wq_is_media_library_folder(NSString *path);
+// Anything inside one of them: it can be deleted, but the question warns.
+BOOL wq_is_in_media_library(NSString *path);
 typedef NS_ENUM(NSInteger, WQTreeCountState) {
     WQTreeCountExact,        // everything was counted
     WQTreeCountLimited,      // counting stopped at the limit

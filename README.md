@@ -515,7 +515,8 @@ builds a shortcut that cleans the apps you choose, by tap or every night.
 - The actions follow the app's rules: deleted files go to Recently Deleted, a
   replaced file is kept in Backups, Copy and Save File give "Name 2" for a
   name that is taken, and Move, Rename and New Folder refuse it. Container
-  roots and WQ Files' own backup storage can't be deleted, moved or renamed.
+  roots, the photo and music library folders (see [Safety](#safety)) and
+  WQ Files' own backup storage can't be deleted, moved or renamed.
 - An action that had to wait more than 20 seconds because WQ Files was busy
   (a backup or restore) is not run; run the shortcut again.
 - **Restore App Backup** replaces the data of an app or App Group without
@@ -633,7 +634,9 @@ delete it from Backups for good. Deleting a folder deletes everything in it
 after saying how many files that is; every file is copied to Backups first
 (one backup for the whole folder), so it can be restored from Recently
 Deleted. App and system containers themselves (and the folders above them)
-can't be deleted. Symbolic links are removed as links. Clearing an app's
+can't be deleted. The same goes for `DCIM`, `PhotoData` and `iTunes_Control` in
+`/private/var/mobile/Media`, which hold your photos, videos, synced music and
+ringtones; what is inside them can be deleted, after a warning. Symbolic links are removed as links. Clearing an app's
 data and cleaning caches delete without a file-by-file backup; Apps offers to
 back up Documents and Library first, while `tmp` is discarded and cannot be
 restored. Close the target app before backup, restore, or clear. App copies are

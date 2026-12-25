@@ -1491,3 +1491,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Променя се само името, показвано в WQ Files. Оставете го празно, за да се показва отново първоначалното име.";
 "Save to Files…" = "Запазване във Файлове…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Пропуснати: %lu. Тези елементи не можаха да бъдат прочетени или са връзки или специални файлове.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Това е част от библиотеката ви със снимки, музика или мелодии. Изтриването му тук може да повреди библиотеката. Ако е възможно, го изтрийте в приложението Снимки или Музика.";

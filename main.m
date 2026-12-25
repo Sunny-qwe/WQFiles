@@ -2547,6 +2547,17 @@ static NSString *wq_sqlite_set_key(NSString *path)
             wq_sqlite_family_base(path.lastPathComponent)].lowercaseString;
 }
 
+// `message`, with a warning when something to delete is part of the photo,
+// music or ringtone library.
+static NSString *wq_delete_message(NSString *message, NSArray<NSString *> *paths)
+{
+    for (NSString *path in paths)
+        if (wq_is_in_media_library(path))
+            return WQVerbatim([message stringByAppendingFormat:@"\n\n%@",
+                WQLocalized(@"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead.")]);
+    return message;
+}
+
 // Delete Permanently (#135) asks once more: nothing brings these files back.
 static void wq_confirm_permanent_delete(UIViewController *host, void (^go)(void))
 {
@@ -2665,7 +2676,7 @@ static void wq_confirm_delete_folders_flow(UIViewController *host, NSArray<NSStr
             else if (total.state == WQTreeCountUnreadable)
                 [message appendFormat:@"\n\n%@", WQLocalized(@"Some folders or items could not be read, so these totals may be incomplete. Anything in them that is not a regular file is removed without a backup.")];
             UIAlertController *alert = wq_alert_controller(title, nil, UIAlertControllerStyleAlert);
-            alert.message = message;
+            alert.message = wq_delete_message(message, paths);
             [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
             [alert addAction:wq_alert_action(@"Delete", UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {
                 wq_delete_trees_flow(host, paths, identities, total.regular + total.other, NO, finished);
@@ -2704,6 +2715,7 @@ static void wq_confirm_delete_selection(UIViewController *host, NSArray<NSString
     UIAlertController *alert = wq_alert_controller(title, special
         ? @"Files are copied to Backups first. Links and special files (pipes, sockets) are removed without a backup and can't be restored."
         : @"Files are copied to Backups first.", UIAlertControllerStyleAlert);
+    alert.message = wq_delete_message(alert.message, paths);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     void (^remove)(BOOL) = ^(BOOL permanently) {
         leaveSelection();
@@ -6875,7 +6887,8 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     if (item.isLink) {
         message = WQLocalizedFormat(@"%@\n\nRemoves the symbolic link only; its target is not changed.", item.path);
     } else if (item.isDir) {
-        if (wq_is_protected_folder(item.path)) {
+        // The media library folders get the refusal, even when empty.
+        if (wq_is_protected_folder(item.path) && !wq_is_media_library_folder(item.path)) {
             message = WQLocalizedFormat(@"%@\n\nOnly empty folders can be deleted.", item.path);
         } else {
             [self confirmDeleteFolders:@[item.path] identities:@[item.identity ?: wq_item_identity(item.path) ?: (id)NSNull.null]];
@@ -6886,6 +6899,7 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     } else {
         message = WQLocalizedFormat(@"%@\n\nThis special file is removed; no backup is kept.", item.path);
     }
+    message = wq_delete_message(message, @[item.path]);
     UIAlertController *alert = wq_alert_controller(WQVerbatim(WQLocalizedFormat(@"Delete \"%@\"?", item.name)), message, UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     [alert addAction:wq_alert_action(@"Delete", UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {

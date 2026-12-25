@@ -995,7 +995,55 @@ static void runWifiUploadTest(void)
                 CGFloat longHeight = [table rectForRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]].size.height;
                 require(fabs(longHeight - compactHeight) < 1, @"long-name-stays-on-one-line");
                 require([[table cellForRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:0]].accessibilityValue length] > 0, @"file-shows-size");
-                mark(@"compact-list-shown");
+                // The photo and music library (#147): the folder itself is
+                // refused, what is inside it asks with a warning. Nothing is
+                // deleted here; the questions are only shown.
+                wq_set_deleting_allowed(YES);
+                NSString *warning = WQLocalized(@"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead.");
+                NSObject *(^item)(NSString *, BOOL) = ^NSObject *(NSString *path, BOOL isDir) {
+                    NSObject *made = [NSClassFromString(@"WQItem") new];
+                    [made setValue:path forKey:@"path"];
+                    [made setValue:path.lastPathComponent forKey:@"name"];
+                    [made setValue:@(isDir) forKey:@"isDir"];
+                    [made setValue:@(!isDir) forKey:@"isRegular"];
+                    return made;
+                };
+                UIAlertController *(^shown)(void) = ^UIAlertController *{
+                    UIViewController *top = folder.presentedViewController ?: nav.presentedViewController;
+                    return [top isKindOfClass:UIAlertController.class] ? (UIAlertController *)top : nil;
+                };
+                void (^ask)(NSString *, BOOL) = ^(NSString *path, BOOL isDir) {
+                    ((void (*)(id, SEL, id))objc_msgSend)(folder, NSSelectorFromString(@"confirmDelete:"), item(path, isDir));
+                };
+                ask(@"/private/var/mobile/Media/DCIM", YES);
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    UIAlertController *refused = shown();
+                    require([refused.title isEqualToString:WQLocalized(@"Cannot delete")] && refused.actions.count == 1, @"media-library-folder-is-refused");
+                    [refused dismissViewControllerAnimated:NO completion:^{
+                        ask(@"/private/var/mobile/Media/DCIM/100APPLE", YES);
+                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                            UIAlertController *question = shown();
+                            require([question.message containsString:warning] && question.actions.count == 3, @"folder-in-media-library-warns");
+                            [question dismissViewControllerAnimated:NO completion:^{
+                                ask(@"/private/var/mobile/Media/DCIM/100APPLE/IMG_0001.HEIC", NO);
+                                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                                    UIAlertController *photo = shown();
+                                    require([photo.message containsString:warning], @"file-in-media-library-warns");
+                                    [photo dismissViewControllerAnimated:NO completion:^{
+                                        ask([dir stringByAppendingPathComponent:@"file-00.txt"], NO);
+                                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                                            UIAlertController *plain = shown();
+                                            require(plain && ![plain.message containsString:warning], @"other-files-do-not-warn");
+                                            [plain dismissViewControllerAnimated:NO completion:nil];
+                                            wq_set_deleting_allowed(allowed);
+                                            mark(@"compact-list-shown");
+                                        });
+                                    }];
+                                });
+                            }];
+                        });
+                    }];
+                });
             });
         });
         return;

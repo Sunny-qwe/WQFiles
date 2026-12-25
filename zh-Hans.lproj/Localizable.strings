@@ -1491,3 +1491,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "只更改在 WQ Files 中显示的名称。留空则恢复显示原名称。";
 "Save to Files…" = "存储到“文件”…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "已略过：%lu 个。这些项目无法读取，或是链接或特殊文件。";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "这是照片、音乐或铃声资料库的一部分。在此删除可能会损坏资料库。如有可能，请改在“照片”或“音乐”App 中删除。";

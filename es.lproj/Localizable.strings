@@ -1491,3 +1491,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Solo cambia el nombre que se muestra en WQ Files. Déjalo vacío para volver a mostrar el nombre original.";
 "Save to Files…" = "Guardar en Archivos…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Omitidos: %lu. Estos elementos no se pudieron leer, o son enlaces o archivos especiales.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Esto forma parte de tu fototeca o de tu biblioteca de música o tonos. Si lo eliminas aquí, la biblioteca puede dañarse. Si es posible, elimínalo en la app Fotos o Música.";
