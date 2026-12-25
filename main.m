@@ -489,6 +489,7 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     _textView.text = WQLocalizedNullable(@"Loading…");
     if (_picture) {
         _textView.hidden = YES;
+        _pictureView.hidden = NO;   // empty, so tapping and pulling down work while it loads
         [_spinner startAnimating];
         [self setFullScreen:YES animated:NO];
     }
@@ -507,7 +508,9 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     _imageView.accessibilityLabel = _path.lastPathComponent;
     _spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleLarge];
     _spinner.color = UIColor.whiteColor;
-    // The system's close button: it brings its own look and spoken name.
+    // The system's close button: it brings its own look and spoken name. Only
+    // for VoiceOver, where pulling down and tapping work differently: it covered
+    // the corner of every picture, also a zoomed one (#144).
     _closeButton = [UIButton buttonWithType:UIButtonTypeClose];
     _closeButton.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     if (@available(iOS 26.0, *)) {   // only a bare cross there, lost on a light picture
@@ -541,6 +544,13 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     down.maximumNumberOfTouches = 1;
     down.delegate = self;
     for (UIGestureRecognizer *recognizer in @[twice, once, down]) [_pictureView addGestureRecognizer:recognizer];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(updateCloseButton)
+                                               name:UIAccessibilityVoiceOverStatusDidChangeNotification object:nil];
+}
+
+- (void)updateCloseButton
+{
+    _closeButton.hidden = !_fullScreen || !UIAccessibilityIsVoiceOverRunning();
 }
 
 - (void)pictureTapped:(UITapGestureRecognizer *)__unused tap
@@ -588,12 +598,13 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     return YES;
 }
 
-// Full screen: only the picture and a close button. A tap brings back the
-// name, Share and Open As.
+// Full screen: only the picture. A tap brings back the name, Back, Share and
+// Open As.
 - (void)setFullScreen:(BOOL)fullScreen animated:(BOOL)animated
 {
     _fullScreen = fullScreen;
-    _closeButton.hidden = !fullScreen;
+    [self updateCloseButton];
+    _spinner.color = fullScreen ? UIColor.whiteColor : UIColor.labelColor;
     void (^look)(void) = ^{
         self.view.backgroundColor = fullScreen ? UIColor.blackColor : UIColor.systemBackgroundColor;
         [self setNeedsStatusBarAppearanceUpdate];
@@ -612,6 +623,10 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
 {
     [super viewWillAppear:animated];
     if (_fullScreen) [self.navigationController setNavigationBarHidden:YES animated:animated];
+    // Swiping from the edge goes back in a zoomed picture too, instead of
+    // moving it (#144).
+    UIGestureRecognizer *back = self.navigationController.interactivePopGestureRecognizer;
+    if (back) [_pictureView.panGestureRecognizer requireGestureRecognizerToFail:back];
 }
 
 // Every other screen has its bar, however this one is left.
@@ -625,6 +640,7 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
 - (void)showTextInstead
 {
     [_spinner stopAnimating];
+    _pictureView.hidden = YES;
     _textView.hidden = NO;
     if (_fullScreen) [self setFullScreen:NO animated:YES];
 }

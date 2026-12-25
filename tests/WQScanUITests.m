@@ -789,7 +789,9 @@ static void runWifiUploadTest(void)
                 UIScrollView *picture = [viewer valueForKey:@"_pictureView"];
                 UIImageView *image = [viewer valueForKey:@"_imageView"];
                 UIButton *close = [viewer valueForKey:@"_closeButton"];
-                require(nav.navigationBarHidden && !close.hidden && !picture.hidden, @"picture-opens-in-full-screen");
+                require(nav.navigationBarHidden && image.image && !picture.hidden, @"picture-opens-in-full-screen");
+                // Nothing covers the picture (#144); VoiceOver gets the button.
+                require(close.hidden == !UIAccessibilityIsVoiceOverRunning(), @"picture-has-no-close-button");
                 require(self.window.windowScene.statusBarManager.statusBarHidden, @"picture-hides-the-status-bar");
                 require(CGSizeEqualToSize(picture.bounds.size, self.window.bounds.size), @"picture-uses-the-whole-screen");
                 CGRect shown = [image convertRect:image.bounds toView:self.window];
@@ -814,14 +816,14 @@ static void runWifiUploadTest(void)
                                     require(fabs(picture.zoomScale - 1) < 0.01, @"double-tap-zooms-out");
                                     tell(viewer, @"pictureTapped:");
                                     later(0.5, ^{
-                                        require(nav.navigationBarHidden, @"tap-hides-the-bars");
-                                        [close sendActionsForControlEvents:UIControlEventTouchUpInside];
+                                        require(nav.navigationBarHidden && close.hidden == !UIAccessibilityIsVoiceOverRunning(), @"tap-hides-the-bars");
+                                        tell(viewer, @"leave");   // what Back and pulling down do
                                         later(1.5, ^{
-                                            require(nav.topViewController == folder && !nav.navigationBarHidden, @"close-returns-with-the-bar");
+                                            require(nav.topViewController == folder && !nav.navigationBarHidden, @"leaving-returns-with-the-bar");
                                             open(1);
                                             later(2.0, ^{
                                                 UIViewController *text = nav.topViewController;
-                                                require(text != folder && !nav.navigationBarHidden && ![[text valueForKey:@"_textView"] isHidden]
+                                                require(text != folder && !nav.navigationBarHidden && ![[text valueForKey:@"_textView"] isHidden] && [[text valueForKey:@"_pictureView"] isHidden]
                                                         && [[[text valueForKey:@"_textView"] text] length], @"broken-picture-shows-its-bytes-with-bars");
                                                 [nav popViewControllerAnimated:NO];
                                                 later(1.0, ^{
