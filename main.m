@@ -6521,12 +6521,11 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     [self updateBackupSelectionBar];
 }
 
-// Swipe left to delete, with the same rules and confirmation as the
-// long-press menu (files are backed up first; backups only as whole units).
-- (UISwipeActionsConfiguration *)deleteSwipeForRowAtIndexPath:(NSIndexPath *)indexPath
+// Swipe left: Delete, with the same rules and confirmation as the long-press
+// menu (files are backed up first; backups only as whole units).
+- (UIContextualAction *)deleteSwipeActionForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    if (_selectingBackups || _selectingFiles || _error || [self grid] || !wq_deleting_allowed()) return nil;
-    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _items.count) return nil;
+    if (!wq_deleting_allowed()) return nil;
     WQItem *item = _items[(NSUInteger)indexPath.row];
     BOOL backupUnit = item.isDir && wq_backup_unit_deletable(item.path);
     BOOL regular = !self.readOnly && !_backupStorage;
@@ -6547,26 +6546,12 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
         else [strongSelf confirmDelete:current];
     }];
     action.image = [UIImage systemImageNamed:@"trash"];
-    UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:@[action]];
-    config.performsFirstActionWithFullSwipe = YES;
-    return config;
+    return action;
 }
 
-- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView
-    trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath
+- (UIContextualAction *)renameSwipeActionForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    return [self deleteSwipeForRowAtIndexPath:indexPath];
-}
-
-- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView
-    leadingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath
-{
-    // Delete is on the left swipe only (issue #36); swiping right offers
-    // Rename (#127), and a full swipe does nothing, so nothing happens by
-    // accident.
-    UISwipeActionsConfiguration *none = [UISwipeActionsConfiguration configurationWithActions:@[]];
-    if (_selectingBackups || _selectingFiles || _error || [self grid] || self.readOnly || _backupStorage) return none;
-    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _items.count) return none;
+    if (self.readOnly || _backupStorage) return nil;
     NSString *itemPath = [_items[(NSUInteger)indexPath.row].path copy];
     __weak typeof(self) weakSelf = self;
     UIContextualAction *rename = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal
@@ -6579,8 +6564,26 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     }];
     rename.image = [UIImage systemImageNamed:@"pencil"];
     rename.backgroundColor = UIColor.systemBlueColor;
-    UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:@[rename]];
-    config.performsFirstActionWithFullSwipe = NO;
+    return rename;
+}
+
+// Both actions are on the left swipe. The right swipe has none: iOS 26 and
+// later go back with a swipe from anywhere, and Rename there (#127) took that
+// swipe on every row (#145).
+- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView
+    trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    if (_selectingBackups || _selectingFiles || _error || [self grid]) return nil;
+    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _items.count) return nil;
+    UIContextualAction *remove = [self deleteSwipeActionForRowAtIndexPath:indexPath];
+    UIContextualAction *rename = [self renameSwipeActionForRowAtIndexPath:indexPath];
+    NSMutableArray<UIContextualAction *> *actions = [NSMutableArray array];
+    if (remove) [actions addObject:remove];
+    if (rename) [actions addObject:rename];
+    if (!actions.count) return nil;
+    UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:actions];
+    // A full swipe runs the first action: only Delete, which asks first.
+    config.performsFirstActionWithFullSwipe = remove != nil;
     return config;
 }
 

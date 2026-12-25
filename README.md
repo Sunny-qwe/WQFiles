@@ -320,7 +320,7 @@ fitting [viewer or editor](#viewers-and-editors); **Open As** switches
 between them.
 
 - **Basics**: create folders, import files (several at once) or whole
-  folders, rename, delete (long-press, or swipe a row left; deleting always
+  folders, rename and delete (long-press, or swipe a row left; deleting always
   asks first). Long-press a folder to share it as a ZIP.
 - **Import Folder** where a folder of that name exists asks: **Merge and
   Replace** adds the new files and replaces those with the same name (backed

@@ -947,7 +947,8 @@ static void runWifiUploadTest(void)
         return;
     }
     if ([arguments containsObject:@"compact-list"]) {
-        // Compact List and swipe right to rename (issue #127).
+        // Compact List (#127), and Rename beside Delete on the left swipe,
+        // with nothing on the right swipe (#145).
         NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
         NSString *dir = [documents stringByAppendingPathComponent:@"Compact"];
         [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
@@ -967,9 +968,18 @@ static void runWifiUploadTest(void)
             UITableView *table = folder.tableView;
             NSIndexPath *first = [NSIndexPath indexPathForRow:0 inSection:0];
             CGFloat listHeight = [table rectForRowAtIndexPath:first].size.height;
-            UISwipeActionsConfiguration *swipe = [folder tableView:table leadingSwipeActionsConfigurationForRowAtIndexPath:first];
-            require(swipe.actions.count == 1 && [swipe.actions.firstObject.title isEqualToString:WQLocalized(@"Rename")], @"swipe-right-offers-rename");
+            require(![folder respondsToSelector:@selector(tableView:leadingSwipeActionsConfigurationForRowAtIndexPath:)], @"swipe-right-is-left-to-going-back");
+            BOOL allowed = wq_deleting_allowed();
+            wq_set_deleting_allowed(YES);
+            UISwipeActionsConfiguration *swipe = [folder tableView:table trailingSwipeActionsConfigurationForRowAtIndexPath:first];
+            require(swipe.actions.count == 2 && [swipe.actions[0].title isEqualToString:WQLocalized(@"Delete")] &&
+                    [swipe.actions[1].title isEqualToString:WQLocalized(@"Rename")], @"swipe-left-offers-delete-and-rename");
+            require(swipe.performsFirstActionWithFullSwipe, @"full-swipe-asks-to-delete");
+            wq_set_deleting_allowed(NO);
+            swipe = [folder tableView:table trailingSwipeActionsConfigurationForRowAtIndexPath:first];
+            require(swipe.actions.count == 1 && [swipe.actions[0].title isEqualToString:WQLocalized(@"Rename")], @"swipe-left-without-deleting-offers-rename");
             require(!swipe.performsFirstActionWithFullSwipe, @"full-swipe-does-not-rename");
+            wq_set_deleting_allowed(allowed);
             [NSUserDefaults.standardUserDefaults setInteger:2 forKey:@"WQFolderView"];
             [NSNotificationCenter.defaultCenter postNotificationName:@"WQFolderViewChanged" object:nil];
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
