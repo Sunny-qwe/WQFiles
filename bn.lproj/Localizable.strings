@@ -36,6 +36,7 @@
 "Copy Identifier" = "আইডেন্টিফায়ার কপি করুন";
 "Copy Path" = "পাথ কপি করুন";
 "New Folder" = "নতুন ফোল্ডার";
+"New File" = "নতুন ফাইল";
 "Import File" = "ফাইল ইমপোর্ট করুন";
 "Select" = "নির্বাচন করুন";
 "Select All" = "সব নির্বাচন করুন";
@@ -136,6 +137,7 @@
 "Open System Group" = "সিস্টেম গ্রুপ খুলুন";
 "A folder or file path" = "ফোল্ডার বা ফাইলের পাথ";
 "Cannot create folder" = "ফোল্ডার তৈরি করা যাচ্ছে না";
+"Cannot create file" = "ফাইল তৈরি করা যাচ্ছে না";
 "Cannot rename" = "নাম পরিবর্তন করা যাচ্ছে না";
 "Cannot delete" = "মুছে ফেলা যাচ্ছে না";
 "Cannot delete backup" = "ব্যাকআপ মুছে ফেলা যাচ্ছে না";

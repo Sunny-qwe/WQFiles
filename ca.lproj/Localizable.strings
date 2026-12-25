@@ -36,6 +36,7 @@
 "Copy Identifier" = "Copia l'identificador";
 "Copy Path" = "Copia el camí";
 "New Folder" = "Carpeta nova";
+"New File" = "Fitxer nou";
 "Import File" = "Importa un fitxer";
 "Select" = "Selecciona";
 "Select All" = "Selecciona-ho tot";
@@ -136,6 +137,7 @@
 "Open System Group" = "Obre el grup del sistema";
 "A folder or file path" = "Un camí de carpeta o fitxer";
 "Cannot create folder" = "No es pot crear la carpeta";
+"Cannot create file" = "No es pot crear el fitxer";
 "Cannot rename" = "No es pot canviar el nom";
 "Cannot delete" = "No es pot suprimir";
 "Cannot delete backup" = "No es pot suprimir la còpia de seguretat";

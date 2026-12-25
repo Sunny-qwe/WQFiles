@@ -334,6 +334,121 @@ static NSString *wq_file_hex_dump(NSData *data, BOOL truncated)
 
 @end
 
+#pragma mark Line numbers (#148)
+
+// Tells its gutter about every layout: scrolling, typing, rotation and text
+// that is laid out late all pass through layoutSubviews.
+@interface WQNumberedTextView : UITextView
+@property (nonatomic, copy, nullable) dispatch_block_t didLayout;
+@end
+@implementation WQNumberedTextView
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    if (_didLayout) _didLayout();
+}
+@end
+
+// Draws the line numbers over the text view's left inset, so they are never
+// part of the text: not selected, copied, found or saved. Positions come from
+// caretRectForPosition: only, which works with both of UITextView's layout
+// engines; asking for layoutManager would switch iOS 16 and later to the old one.
+@interface WQLineGutter : UIView
+- (instancetype)initWithTextView:(UITextView *)textView;
+@property (nonatomic) BOOL on;   // off for "Loading…", errors and hex dumps
+- (void)textChanged;
+- (void)update;
+@end
+
+@implementation WQLineGutter {
+    __weak UITextView *_textView;
+    NSData *_starts;
+    NSUInteger _indexedLength;
+    BOOL _updating;
+    NSArray<NSArray<NSNumber *> *> *_marks;   // [line number, middle of its first row]
+    NSDictionary *_attributes;
+    UIEdgeInsets _plainInset;
+}
+
+- (instancetype)initWithTextView:(UITextView *)textView
+{
+    if ((self = [super initWithFrame:CGRectZero])) {
+        _textView = textView;
+        _plainInset = textView.textContainerInset;
+        _marks = @[];
+        _attributes = @{NSFontAttributeName: [UIFont monospacedDigitSystemFontOfSize:10 weight:UIFontWeightRegular],
+                        NSForegroundColorAttributeName: UIColor.secondaryLabelColor};
+        self.backgroundColor = UIColor.clearColor;
+        self.contentMode = UIViewContentModeRedraw;
+        self.clipsToBounds = YES;
+        self.userInteractionEnabled = NO;   // touches go to the text view below
+        self.isAccessibilityElement = NO;
+    }
+    return self;
+}
+
+- (void)setOn:(BOOL)on
+{
+    _on = on;
+    self.hidden = !on;
+    [self textChanged];
+}
+
+- (void)textChanged
+{
+    UITextView *view = _textView;
+    UIEdgeInsets inset = _plainInset;
+    if (_on) {
+        _starts = WQLineStarts(view.textStorage.string);
+        _indexedLength = view.textStorage.length;
+        // Room for two digits at least, so a short file doesn't shift at line 10.
+        NSUInteger digits = [@(_starts.length / sizeof(uint32_t)).stringValue length];
+        digits = MAX(digits, (NSUInteger)2);
+        inset.left = ceil([@"0" sizeWithAttributes:_attributes].width * digits) + 6;
+    } else {
+        _starts = nil;
+    }
+    if (!UIEdgeInsetsEqualToEdgeInsets(view.textContainerInset, inset)) view.textContainerInset = inset;
+    [view setNeedsLayout];
+}
+
+- (void)update
+{
+    UITextView *view = _textView;
+    if (!_on || _updating || !view) return;
+    _updating = YES;
+    // The text can change without a delegate call.
+    if (view.textStorage.length != _indexedLength) [self textChanged];
+    const uint32_t *starts = _starts.bytes;
+    NSUInteger count = _starts.length / sizeof *starts;
+    CGFloat top = CGRectGetMinY(view.bounds), bottom = CGRectGetMaxY(view.bounds);
+    NSMutableArray *marks = [NSMutableArray new];
+    UITextPosition *begin = view.beginningOfDocument;
+    UITextPosition *first = [view closestPositionToPoint:CGPointMake(view.textContainerInset.left, top)];
+    NSUInteger line = first ? WQLineIndexAt(_starts, (NSUInteger)MAX(0, [view offsetFromPosition:begin toPosition:first])) : count;
+    for (; line < count; line++) {
+        UITextPosition *at = [view positionFromPosition:begin offset:starts[line]];
+        CGRect caret = at ? [view caretRectForPosition:at] : CGRectNull;
+        if (!isfinite(CGRectGetMinY(caret)) || CGRectGetMinY(caret) > bottom) break;
+        if (CGRectGetMaxY(caret) >= top) [marks addObject:@[@(line + 1), @(CGRectGetMidY(caret) - top)]];
+    }
+    _updating = NO;
+    if ([marks isEqualToArray:_marks]) return;
+    _marks = marks;
+    [self setNeedsDisplay];
+}
+
+- (void)drawRect:(CGRect)__unused rect
+{
+    CGFloat right = _textView.textContainerInset.left;
+    for (NSArray<NSNumber *> *mark in _marks) {
+        NSString *number = mark[0].stringValue;
+        CGSize size = [number sizeWithAttributes:_attributes];
+        [number drawAtPoint:CGPointMake(right - size.width, mark[1].doubleValue - size.height / 2) withAttributes:_attributes];
+    }
+}
+@end
+
 @interface WQFileViewController : UIViewController <UITextViewDelegate, UIGestureRecognizerDelegate, WQUnsavedEditing>
 @property (nonatomic) BOOL readOnly;
 // Known to be a picture before it is pushed: full screen from the start,
@@ -344,10 +459,11 @@ static NSString *wq_file_hex_dump(NSData *data, BOOL truncated)
 
 @implementation WQFileViewController {
     NSString *_path;
-    UITextView *_textView;
+    WQNumberedTextView *_textView;
+    WQLineGutter *_gutter;
     WQPictureView *_pictureView;
     UIImageView *_imageView;        // the one in _pictureView
-    UIButton *_closeButton;         // in full screen, where there is no Back
+    UIButton *_closeButton;         // in full screen, for VoiceOver only
     UIActivityIndicatorView *_spinner;
     BOOL _fullScreen;               // a picture without bars (#140)
     UIBarButtonItem *_editButton;
@@ -442,7 +558,7 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
 {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.systemBackgroundColor;
-    _textView = [UITextView new];
+    _textView = [WQNumberedTextView new];
     _textView.translatesAutoresizingMaskIntoConstraints = NO;
     _textView.font = [UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightRegular];
     // File contents stay left-to-right in right-to-left languages, like code editors.
@@ -459,6 +575,12 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     // match count and next/previous, and Replace while editing.
     if (@available(iOS 16.0, *)) _textView.findInteractionEnabled = YES;
     [self.view addSubview:_textView];
+    _gutter = [[WQLineGutter alloc] initWithTextView:_textView];
+    _gutter.translatesAutoresizingMaskIntoConstraints = NO;
+    _gutter.on = NO;
+    [self.view addSubview:_gutter];
+    __weak WQLineGutter *gutter = _gutter;
+    _textView.didLayout = ^{ [gutter update]; };
     __weak typeof(self) weakSelf = self;
     wq_set_back_action(self, ^{ [weakSelf leave]; });
     UILayoutGuide *g = self.view.safeAreaLayoutGuide;
@@ -467,6 +589,11 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
         [_textView.bottomAnchor constraintEqualToAnchor:self.view.keyboardLayoutGuide.topAnchor],
         [_textView.leadingAnchor constraintEqualToAnchor:g.leadingAnchor],
         [_textView.trailingAnchor constraintEqualToAnchor:g.trailingAnchor],
+        // Left in right-to-left languages too, like the text.
+        [_gutter.topAnchor constraintEqualToAnchor:_textView.topAnchor],
+        [_gutter.bottomAnchor constraintEqualToAnchor:_textView.bottomAnchor],
+        [_gutter.leftAnchor constraintEqualToAnchor:_textView.leftAnchor],
+        [_gutter.widthAnchor constraintEqualToConstant:100],   // drawn only as wide as the inset
     ]];
     [self addPictureView];
     UIBarButtonItem *share = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAction
@@ -803,6 +930,7 @@ static UIImage *wq_animated_image(NSData *data)
         _kind = WQViewPlist;
         _plistFormat = display.plistFormat;
         _textView.text = display.plistText;
+        _gutter.on = YES;
         _syntaxLanguage = @"xml";
         [self highlightAfter:0];
         if (!WQPlistFormatIsWritable(display.plistFormat) || display.plistDatesRounded) {
@@ -837,6 +965,7 @@ static UIImage *wq_animated_image(NSData *data)
     if (display.text) {
         _kind = WQViewText;
         _textView.text = display.text;
+        _gutter.on = YES;
         _syntaxLanguage = _truncated ? nil : wq_syntax_language(_path.lastPathComponent, display.text);
         [self highlightAfter:0];
         if (!_truncated && !_readOnly) [self enableEditing];
@@ -906,6 +1035,7 @@ static UIImage *wq_animated_image(NSData *data)
 
 - (void)textViewDidChange:(UITextView *)textView
 {
+    [_gutter textChanged];
     if (_editState.saving) return;
     [_editState noteChange];
     [self highlightAfter:0.4];
@@ -4812,6 +4942,8 @@ static NSString *wq_builtin_title_key(NSString *path, NSString *title);
     if (!self.readOnly && !_backupStorage) {
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New Folder") image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:nil
                           handler:^(UIAction *__unused a) { [weakSelf promptNewFolder]; }]];
+        [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New File") image:[UIImage systemImageNamed:@"doc.badge.plus"] identifier:nil
+                          handler:^(UIAction *__unused a) { [weakSelf promptNewFile]; }]];
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"Import Files") image:[UIImage systemImageNamed:@"square.and.arrow.down"] identifier:nil
                           handler:^(UIAction *__unused a) { [weakSelf importFile]; }]];
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"Import Folder") image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:nil
@@ -6832,6 +6964,26 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
         if (name.length == 0 || [name containsString:@"/"]) return;
         NSString *path = [self->_path stringByAppendingPathComponent:name];
         [self runIO:^BOOL(NSString **error) { return wq_create_dir(path, error); } failure:WQLocalizedNullable(@"Cannot create folder")];
+    })];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+// An empty file (#148); tapping it opens the text editor.
+- (void)promptNewFile
+{
+    UIAlertController *alert = wq_alert_controller(@"New File", WQVerbatim(_path), UIAlertControllerStyleAlert);
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *f) {
+        f.placeholder = WQLocalizedNullable(@"Name");
+        f.autocorrectionType = UITextAutocorrectionTypeNo;
+        f.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    }];
+    [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+    __weak UIAlertController *weakAlert = alert;   // the action belongs to the alert
+    [alert addAction:wq_alert_action(@"Create", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
+        NSString *name = weakAlert.textFields.firstObject.text;
+        if (name.length == 0 || [name containsString:@"/"]) return;
+        NSString *path = [self->_path stringByAppendingPathComponent:name];
+        [self runIO:^BOOL(NSString **error) { return wq_create_file(path, [NSData data], error); } failure:WQLocalizedNullable(@"Cannot create file")];
     })];
     [self presentViewController:alert animated:YES completion:nil];
 }

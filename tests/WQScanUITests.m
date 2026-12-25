@@ -30,6 +30,7 @@ static void mark(NSString *name)
     [@"ok" writeToFile:[documents stringByAppendingPathComponent:name] atomically:YES encoding:NSUTF8StringEncoding error:nil];
     NSLog(@"TEST: %@", name);
 }
+static void after(double seconds, dispatch_block_t block);
 static void require(BOOL condition, NSString *name)
 {
     if (!condition) { mark([@"FAIL-" stringByAppendingString:name]); exit(1); }   // no crash report
@@ -1075,6 +1076,140 @@ static void runWifiUploadTest(void)
                 require(textView.findInteraction.isFindNavigatorVisible, @"text-viewer-find-bar-shown");
                 textView.findInteraction.searchText = @"max_fps";
                 mark(@"text-find-shown");
+            });
+        });
+        return;
+    }
+    if ([arguments containsObject:@"line-numbers"]) {
+        // Line numbers in the text viewer, and New File (#148).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        [NSFileManager.defaultManager createDirectoryAtPath:documents withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *file = [documents stringByAppendingPathComponent:@"numbered.ini"];
+        NSMutableString *text = [NSMutableString stringWithString:@"[Section]\n\n"];
+        for (int i = 0; i < 40; i++) [text appendString:@"long=wrapped "];
+        [text appendString:@"\n"];
+        for (int i = 4; i <= 98; i++) [text appendFormat:@"+CVars=r.Setting%d=%d\n", i, i];   // 98 lines and an empty 99th
+        [text writeToFile:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        NSString *large = [documents stringByAppendingPathComponent:@"large.txt"];
+        NSMutableString *many = [NSMutableString new];
+        for (int i = 1; many.length < 3900000; i++) [many appendFormat:@"line %d of a large file\n", i];
+        [many writeToFile:large atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        NSUInteger manyLines = [many componentsSeparatedByString:@"\n"].count;
+        UIViewController *(^viewerFor)(NSString *) = ^(NSString *path) {
+            return ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"WQFileViewController") alloc], @selector(initWithPath:), path);
+        };
+        NSArray *(^marksOf)(UIViewController *) = ^(UIViewController *viewer) {
+            UITextView *view = [viewer valueForKey:@"_textView"];
+            [view setNeedsLayout];
+            [view layoutIfNeeded];
+            return (NSArray *)[[viewer valueForKey:@"_gutter"] valueForKey:@"_marks"];
+        };
+        UIViewController *viewer = viewerFor(file);
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:viewer];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        after(1.5, ^{
+            UITextView *view = [viewer valueForKey:@"_textView"];
+            NSArray<NSArray<NSNumber *> *> *marks = marksOf(viewer);
+            require(marks.count > 10, @"line-numbers-shown");
+            for (NSUInteger i = 0; i < marks.count; i++) {
+                require(marks[i][0].unsignedIntegerValue == i + 1, @"line-numbers-from-one");
+                if (i) require(marks[i][1].doubleValue > marks[i - 1][1].doubleValue + 8, @"line-numbers-top-to-bottom");
+            }
+            double row = marks[1][1].doubleValue - marks[0][1].doubleValue;
+            require(marks[3][1].doubleValue - marks[2][1].doubleValue > 3 * row, @"wrapped-line-has-one-number");
+            require(![view.text hasPrefix:@"1"] && [view.text isEqualToString:text], @"numbers-are-not-in-the-text");
+            if (@available(iOS 16.0, *)) require(view.textLayoutManager != nil, @"numbers-keep-the-new-layout-engine");
+            mark(@"line-numbers-shown");
+            after(2.5, ^{
+                CGFloat narrow = view.textContainerInset.left;
+                view.editable = YES;
+                [view becomeFirstResponder];
+                view.selectedRange = NSMakeRange(view.text.length, 0);
+                [view insertText:@"x\n"];   // now 100 lines, the last one empty
+                [view scrollRangeToVisible:NSMakeRange(view.text.length, 0)];
+                after(1.5, ^{
+                    require([[marksOf(viewer).lastObject firstObject] integerValue] == 100, @"typed-line-is-numbered");
+                    require(view.textContainerInset.left > narrow, @"three-digits-have-room");
+                    mark(@"line-numbers-typed");
+                    after(2.5, ^{
+                        [view resignFirstResponder];
+                        // iOS 15 has only the old layout engine: asking for its
+                        // layout manager switches this text view to it.
+                        (void)view.layoutManager;
+                        if (@available(iOS 16.0, *)) require(view.textLayoutManager == nil, @"old-layout-engine-on");
+                        [view setContentOffset:CGPointZero animated:NO];
+                        NSArray<NSArray<NSNumber *> *> *old = marksOf(viewer);
+                        require(old.count > 10 && old[0][0].integerValue == 1 && old[3][0].integerValue == 4, @"old-engine-numbers");
+                        double oldRow = old[1][1].doubleValue - old[0][1].doubleValue;
+                        require(oldRow > 8 && old[3][1].doubleValue - old[2][1].doubleValue > 3 * oldRow, @"old-engine-wrapped-line");
+                        [view scrollRangeToVisible:NSMakeRange(view.text.length, 0)];
+                        after(1.5, ^{   // the scroll is animated
+                            NSArray *end = marksOf(viewer);
+                            NSLog(@"old engine: offset %.0f of %.0f, last mark %@", view.contentOffset.y, view.contentSize.height, end.lastObject);
+                            require([[end.lastObject firstObject] integerValue] == 100, @"old-engine-last-line");
+                        });
+                        UIViewController *big = viewerFor(large);
+                        after(2, ^{ [nav setViewControllers:@[big] animated:NO]; });
+                        after(6, ^{
+                            UITextView *bigView = [big valueForKey:@"_textView"];
+                            require([[marksOf(big).firstObject firstObject] integerValue] == 1, @"large-file-numbered");
+                            NSUInteger length = bigView.textStorage.length;
+                            CFTimeInterval start = CACurrentMediaTime();
+                            for (int i = 0; i < 20; i++) ((void (*)(id, SEL))objc_msgSend)([big valueForKey:@"_gutter"], NSSelectorFromString(@"textChanged"));
+                            double index = (CACurrentMediaTime() - start) / 20;
+                            start = CACurrentMediaTime();
+                            for (int i = 0; i < 20; i++) ((void (*)(id, SEL))objc_msgSend)([big valueForKey:@"_gutter"], NSSelectorFromString(@"update"));
+                            double update = (CACurrentMediaTime() - start) / 20;
+                            NSLog(@"line numbers: %lu lines, index %.1f ms, update %.1f ms", (unsigned long)manyLines, index * 1000, update * 1000);
+                            [[NSString stringWithFormat:@"%lu lines, index %.1f ms, update %.1f ms\n", (unsigned long)manyLines, index * 1000, update * 1000]
+                                writeToFile:[documents stringByAppendingPathComponent:@"line-numbers-timing.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+                            require(index < 0.1 && update < 0.05, @"large-file-numbers-are-fast");
+                            [bigView scrollRangeToVisible:NSMakeRange(length, 0)];
+                            after(2, ^{
+                                require([[marksOf(big).lastObject firstObject] unsignedIntegerValue] == manyLines, @"large-file-last-line-numbered");
+                                mark(@"line-numbers-large");
+                                NSString *folderPath = [documents stringByAppendingPathComponent:@"new-file"];
+                                [NSFileManager.defaultManager removeItemAtPath:folderPath error:nil];
+                                [NSFileManager.defaultManager createDirectoryAtPath:folderPath withIntermediateDirectories:YES attributes:nil error:nil];
+                                WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:folderPath title:@"New"];
+                                [nav setViewControllers:@[folder] animated:NO];
+                                void (^create)(dispatch_block_t) = ^(dispatch_block_t then) {
+                                    ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"promptNewFile"));
+                                    after(1, ^{
+                                        UIAlertController *prompt = (UIAlertController *)folder.presentedViewController;
+                                        require([prompt isKindOfClass:UIAlertController.class] && [prompt.title isEqualToString:WQLocalized(@"New File")], @"new-file-asks-for-a-name");
+                                        prompt.textFields.firstObject.text = @"notes.txt";
+                                        void (^handler)(UIAlertAction *) = [prompt.actions.lastObject valueForKey:@"handler"];
+                                        [folder dismissViewControllerAnimated:NO completion:^{ handler(prompt.actions.lastObject); after(1.5, then); }];
+                                    });
+                                };
+                                NSString *created = [folderPath stringByAppendingPathComponent:@"notes.txt"];
+                                after(1, ^{ create(^{
+                                    require([[NSData dataWithContentsOfFile:created] isEqual:[NSData data]], @"new-file-is-empty");
+                                    require([folder.tableView numberOfRowsInSection:0] == 1 && !folder.presentedViewController, @"new-file-is-listed");
+                                    [@"kept" writeToFile:created atomically:YES encoding:NSUTF8StringEncoding error:nil];
+                                    create(^{
+                                        UIAlertController *failed = (UIAlertController *)folder.presentedViewController;
+                                        require([failed isKindOfClass:UIAlertController.class] && [failed.title isEqualToString:WQLocalized(@"Cannot create file")], @"taken-name-is-refused");
+                                        require([[NSString stringWithContentsOfFile:created encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"kept"], @"taken-name-keeps-the-file");
+                                        [folder dismissViewControllerAnimated:NO completion:^{
+                                            [NSData.data writeToFile:created atomically:YES];
+                                            UIViewController *empty = viewerFor(created);
+                                            [nav pushViewController:empty animated:NO];
+                                            after(1.5, ^{
+                                                NSArray *one = marksOf(empty);
+                                                require(one.count == 1 && [[one.firstObject firstObject] integerValue] == 1, @"empty-file-has-line-one");
+                                                require([empty valueForKey:@"_editButton"] != nil, @"empty-file-is-editable");
+                                                mark(@"line-numbers-passed");
+                                            });
+                                        }];
+                                    });
+                                }); });
+                            });
+                        });
+                    });
+                });
             });
         });
         return;

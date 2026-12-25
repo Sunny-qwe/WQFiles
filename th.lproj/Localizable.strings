@@ -36,6 +36,7 @@
 "Copy Identifier" = "คัดลอกตัวระบุ";
 "Copy Path" = "คัดลอกพาธ";
 "New Folder" = "โฟลเดอร์ใหม่";
+"New File" = "ไฟล์ใหม่";
 "Import File" = "นำเข้าไฟล์";
 "Select" = "เลือก";
 "Select All" = "เลือกทั้งหมด";
@@ -136,6 +137,7 @@
 "Open System Group" = "เปิดกลุ่มระบบ";
 "A folder or file path" = "พาธโฟลเดอร์หรือไฟล์";
 "Cannot create folder" = "ไม่สามารถสร้างโฟลเดอร์ได้";
+"Cannot create file" = "ไม่สามารถสร้างไฟล์ได้";
 "Cannot rename" = "ไม่สามารถเปลี่ยนชื่อได้";
 "Cannot delete" = "ไม่สามารถลบได้";
 "Cannot delete backup" = "ไม่สามารถลบข้อมูลสำรองได้";

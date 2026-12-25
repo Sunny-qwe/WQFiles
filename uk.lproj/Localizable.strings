@@ -36,6 +36,7 @@
 "Copy Identifier" = "Копіювати ідентифікатор";
 "Copy Path" = "Копіювати шлях";
 "New Folder" = "Нова папка";
+"New File" = "Новий файл";
 "Import File" = "Імпортувати файл";
 "Select" = "Вибрати";
 "Select All" = "Вибрати все";
@@ -136,6 +137,7 @@
 "Open System Group" = "Відкрити системну групу";
 "A folder or file path" = "Шлях до папки або файлу";
 "Cannot create folder" = "Не вдалося створити папку";
+"Cannot create file" = "Не вдалося створити файл";
 "Cannot rename" = "Не вдалося перейменувати";
 "Cannot delete" = "Не вдалося видалити";
 "Cannot delete backup" = "Не вдалося видалити резервну копію";

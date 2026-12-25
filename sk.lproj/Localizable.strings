@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopírovať identifikátor";
 "Copy Path" = "Kopírovať cestu";
 "New Folder" = "Nový priečinok";
+"New File" = "Nový súbor";
 "Import File" = "Importovať súbor";
 "Select" = "Vybrať";
 "Select All" = "Vybrať všetko";
@@ -136,6 +137,7 @@
 "Open System Group" = "Otvoriť systémovú skupinu";
 "A folder or file path" = "Cesta k priečinku alebo súboru";
 "Cannot create folder" = "Priečinok sa nedá vytvoriť";
+"Cannot create file" = "Súbor sa nedá vytvoriť";
 "Cannot rename" = "Nedá sa premenovať";
 "Cannot delete" = "Nedá sa odstrániť";
 "Cannot delete backup" = "Záloha sa nedá odstrániť";

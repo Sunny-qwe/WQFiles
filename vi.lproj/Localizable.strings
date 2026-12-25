@@ -36,6 +36,7 @@
 "Copy Identifier" = "Sao chép Định danh";
 "Copy Path" = "Sao chép Đường dẫn";
 "New Folder" = "Thư mục mới";
+"New File" = "Tệp mới";
 "Import File" = "Nhập Tệp";
 "Select" = "Chọn";
 "Select All" = "Chọn tất cả";
@@ -136,6 +137,7 @@
 "Open System Group" = "Mở Nhóm hệ thống";
 "A folder or file path" = "Một đường dẫn thư mục hoặc tệp";
 "Cannot create folder" = "Không thể tạo thư mục";
+"Cannot create file" = "Không thể tạo tệp";
 "Cannot rename" = "Không thể đổi tên";
 "Cannot delete" = "Không thể xóa";
 "Cannot delete backup" = "Không thể xóa bản sao lưu";

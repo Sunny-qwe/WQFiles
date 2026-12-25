@@ -36,6 +36,7 @@
 "Copy Identifier" = "复制标识符";
 "Copy Path" = "复制路径";
 "New Folder" = "新建文件夹";
+"New File" = "新建文件";
 "Import File" = "导入文件";
 "Select" = "选择";
 "Select All" = "全选";
@@ -136,6 +137,7 @@
 "Open System Group" = "打开系统组";
 "A folder or file path" = "文件夹或文件路径";
 "Cannot create folder" = "无法创建文件夹";
+"Cannot create file" = "无法创建文件";
 "Cannot rename" = "无法重命名";
 "Cannot delete" = "无法删除";
 "Cannot delete backup" = "无法删除备份";

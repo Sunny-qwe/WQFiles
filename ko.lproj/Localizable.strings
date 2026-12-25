@@ -36,6 +36,7 @@
 "Copy Identifier" = "식별자 복사";
 "Copy Path" = "경로 복사";
 "New Folder" = "새로운 폴더";
+"New File" = "새로운 파일";
 "Import File" = "파일 가져오기";
 "Select" = "선택";
 "Select All" = "전체 선택";
@@ -136,6 +137,7 @@
 "Open System Group" = "시스템 그룹 열기";
 "A folder or file path" = "폴더 또는 파일 경로";
 "Cannot create folder" = "폴더를 생성할 수 없습니다";
+"Cannot create file" = "파일을 생성할 수 없습니다";
 "Cannot rename" = "이름을 변경할 수 없습니다";
 "Cannot delete" = "삭제할 수 없습니다";
 "Cannot delete backup" = "백업을 삭제할 수 없습니다";

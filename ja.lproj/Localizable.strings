@@ -36,6 +36,7 @@
 "Copy Identifier" = "識別子をコピー";
 "Copy Path" = "パスをコピー";
 "New Folder" = "新規フォルダ";
+"New File" = "新規ファイル";
 "Import File" = "ファイルを読み込む";
 "Select" = "選択";
 "Select All" = "すべて選択";
@@ -136,6 +137,7 @@
 "Open System Group" = "システムグループを開く";
 "A folder or file path" = "フォルダまたはファイルのパス";
 "Cannot create folder" = "フォルダを作成できません";
+"Cannot create file" = "ファイルを作成できません";
 "Cannot rename" = "名前を変更できません";
 "Cannot delete" = "削除できません";
 "Cannot delete backup" = "バックアップを削除できません";

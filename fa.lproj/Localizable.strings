@@ -36,6 +36,7 @@
 "Copy Identifier" = "کپی شناسه";
 "Copy Path" = "کپی مسیر";
 "New Folder" = "پوشه جدید";
+"New File" = "فایل جدید";
 "Import File" = "وارد کردن فایل";
 "Select" = "انتخاب";
 "Select All" = "انتخاب همه";
@@ -136,6 +137,7 @@
 "Open System Group" = "باز کردن گروه سیستم";
 "A folder or file path" = "مسیر یک پوشه یا فایل";
 "Cannot create folder" = "ایجاد پوشه ممکن نیست";
+"Cannot create file" = "ایجاد فایل ممکن نیست";
 "Cannot rename" = "تغییر نام ممکن نیست";
 "Cannot delete" = "حذف ممکن نیست";
 "Cannot delete backup" = "حذف نسخهٔ پشتیبان ممکن نیست";

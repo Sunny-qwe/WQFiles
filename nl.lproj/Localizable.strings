@@ -36,6 +36,7 @@
 "Copy Identifier" = "Identificatie kopiëren";
 "Copy Path" = "Pad kopiëren";
 "New Folder" = "Nieuwe map";
+"New File" = "Nieuw bestand";
 "Import File" = "Bestand importeren";
 "Select" = "Selecteren";
 "Select All" = "Alles selecteren";
@@ -136,6 +137,7 @@
 "Open System Group" = "Systeemgroep openen";
 "A folder or file path" = "Een map- of bestandspad";
 "Cannot create folder" = "Kan map niet aanmaken";
+"Cannot create file" = "Kan bestand niet aanmaken";
 "Cannot rename" = "Kan naam niet wijzigen";
 "Cannot delete" = "Kan niet verwijderen";
 "Cannot delete backup" = "Kan back-up niet verwijderen";

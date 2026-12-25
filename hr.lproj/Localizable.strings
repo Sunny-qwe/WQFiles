@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopiraj identifikator";
 "Copy Path" = "Kopiraj putanju";
 "New Folder" = "Nova mapa";
+"New File" = "Nova datoteka";
 "Import File" = "Uvezi datoteku";
 "Select" = "Odaberi";
 "Select All" = "Odaberi sve";
@@ -136,6 +137,7 @@
 "Open System Group" = "Otvori grupu sustava";
 "A folder or file path" = "Putanja mape ili datoteke";
 "Cannot create folder" = "Nije moguće izraditi mapu";
+"Cannot create file" = "Nije moguće izraditi datoteku";
 "Cannot rename" = "Nije moguće preimenovati";
 "Cannot delete" = "Nije moguće izbrisati";
 "Cannot delete backup" = "Nije moguće izbrisati sigurnosnu kopiju";

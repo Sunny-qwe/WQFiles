@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopijuoti identifikatorių";
 "Copy Path" = "Kopijuoti kelią";
 "New Folder" = "Naujas aplankas";
+"New File" = "Naujas failas";
 "Import File" = "Importuoti failą";
 "Select" = "Pasirinkti";
 "Select All" = "Pasirinkti viską";
@@ -136,6 +137,7 @@
 "Open System Group" = "Atverti sistemos grupę";
 "A folder or file path" = "Aplanko arba failo kelias";
 "Cannot create folder" = "Nepavyko sukurti aplanko";
+"Cannot create file" = "Nepavyko sukurti failo";
 "Cannot rename" = "Nepavyko pervadinti";
 "Cannot delete" = "Nepavyko ištrinti";
 "Cannot delete backup" = "Nepavyko ištrinti atsarginės kopijos";

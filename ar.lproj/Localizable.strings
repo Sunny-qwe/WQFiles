@@ -36,6 +36,7 @@
 "Copy Identifier" = "نسخ المعرّف";
 "Copy Path" = "نسخ المسار";
 "New Folder" = "مجلد جديد";
+"New File" = "ملف جديد";
 "Import File" = "استيراد ملف";
 "Select" = "تحديد";
 "Select All" = "تحديد الكل";
@@ -136,6 +137,7 @@
 "Open System Group" = "فتح مجموعة النظام";
 "A folder or file path" = "مسار مجلد أو ملف";
 "Cannot create folder" = "تعذّر إنشاء المجلد";
+"Cannot create file" = "تعذّر إنشاء الملف";
 "Cannot rename" = "تعذّرت إعادة التسمية";
 "Cannot delete" = "تعذّر الحذف";
 "Cannot delete backup" = "تعذّر حذف النسخة الاحتياطية";

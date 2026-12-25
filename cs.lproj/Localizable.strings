@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopírovat identifikátor";
 "Copy Path" = "Kopírovat cestu";
 "New Folder" = "Nová složka";
+"New File" = "Nový soubor";
 "Import File" = "Importovat soubor";
 "Select" = "Vybrat";
 "Select All" = "Vybrat vše";
@@ -136,6 +137,7 @@
 "Open System Group" = "Otevřít systémovou skupinu";
 "A folder or file path" = "Cesta ke složce nebo souboru";
 "Cannot create folder" = "Složku nelze vytvořit";
+"Cannot create file" = "Soubor nelze vytvořit";
 "Cannot rename" = "Nelze přejmenovat";
 "Cannot delete" = "Nelze odstranit";
 "Cannot delete backup" = "Zálohu nelze odstranit";

@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopier identifikator";
 "Copy Path" = "Kopier bane";
 "New Folder" = "Ny mappe";
+"New File" = "Ny fil";
 "Import File" = "Importer fil";
 "Select" = "Velg";
 "Select All" = "Velg alle";
@@ -136,6 +137,7 @@
 "Open System Group" = "Åpne systemgruppe";
 "A folder or file path" = "En mappe- eller filbane";
 "Cannot create folder" = "Kan ikke opprette mappe";
+"Cannot create file" = "Kan ikke opprette fil";
 "Cannot rename" = "Kan ikke gi nytt navn";
 "Cannot delete" = "Kan ikke slette";
 "Cannot delete backup" = "Kan ikke slette sikkerhetskopi";

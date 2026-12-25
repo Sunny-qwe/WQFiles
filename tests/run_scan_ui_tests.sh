@@ -160,9 +160,20 @@ wait_marker text-find-shown
 sleep 1
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/text-find.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Line numbers in the text viewer, and New File (#148).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" line-numbers
+wait_marker line-numbers-shown
+sleep 1
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/line-numbers.png"
+wait_marker line-numbers-typed
+sleep 1
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/line-numbers-typed.png"
+wait_marker line-numbers-passed
+cat "$DATA/Documents/line-numbers-timing.txt"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # Wi-Fi sharing uploads against the real server: the check before sending,
 # refusals that reach the browser, and a normal upload.
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" wifi-upload
 wait_marker wifi-upload-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
-printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list, picture and video viewer, folder merge, move bar, Save to Files and disk usage checks: PASS\nArtifacts: %s\n' "$OUT"
+printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, line numbers, New File, compact list, Apps list, picture and video viewer, folder merge, move bar, Save to Files and disk usage checks: PASS\nArtifacts: %s\n' "$OUT"

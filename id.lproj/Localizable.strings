@@ -36,6 +36,7 @@
 "Copy Identifier" = "Salin Identifier";
 "Copy Path" = "Salin Path";
 "New Folder" = "Folder Baru";
+"New File" = "File Baru";
 "Import File" = "Impor File";
 "Select" = "Pilih";
 "Select All" = "Pilih Semua";
@@ -136,6 +137,7 @@
 "Open System Group" = "Buka Grup Sistem";
 "A folder or file path" = "Path folder atau file";
 "Cannot create folder" = "Tidak dapat membuat folder";
+"Cannot create file" = "Tidak dapat membuat file";
 "Cannot rename" = "Tidak dapat mengubah nama";
 "Cannot delete" = "Tidak dapat menghapus";
 "Cannot delete backup" = "Tidak dapat menghapus cadangan";

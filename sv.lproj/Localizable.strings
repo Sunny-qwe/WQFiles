@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopiera identifierare";
 "Copy Path" = "Kopiera sökväg";
 "New Folder" = "Ny mapp";
+"New File" = "Ny fil";
 "Import File" = "Importera fil";
 "Select" = "Välj";
 "Select All" = "Välj alla";
@@ -136,6 +137,7 @@
 "Open System Group" = "Öppna systemgrupp";
 "A folder or file path" = "En mapp- eller filsökväg";
 "Cannot create folder" = "Det går inte att skapa mappen";
+"Cannot create file" = "Det går inte att skapa filen";
 "Cannot rename" = "Det går inte att byta namn";
 "Cannot delete" = "Det går inte att radera";
 "Cannot delete backup" = "Det går inte att radera säkerhetskopian";

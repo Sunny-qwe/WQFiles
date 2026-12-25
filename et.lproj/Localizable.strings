@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopeeri identifikaator";
 "Copy Path" = "Kopeeri asukohatee";
 "New Folder" = "Uus kaust";
+"New File" = "Uus fail";
 "Import File" = "Impordi fail";
 "Select" = "Vali";
 "Select All" = "Vali kõik";
@@ -136,6 +137,7 @@
 "Open System Group" = "Ava süsteemirühm";
 "A folder or file path" = "Kausta või faili tee";
 "Cannot create folder" = "Kausta ei saa luua";
+"Cannot create file" = "Faili ei saa luua";
 "Cannot rename" = "Ümbernimetamine pole võimalik";
 "Cannot delete" = "Kustutamine pole võimalik";
 "Cannot delete backup" = "Varukoopiat ei saa kustutada";

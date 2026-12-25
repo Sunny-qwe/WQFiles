@@ -36,6 +36,7 @@
 "Copy Identifier" = "Copiază identificatorul";
 "Copy Path" = "Copiază calea";
 "New Folder" = "Dosar nou";
+"New File" = "Fișier nou";
 "Import File" = "Importă fișier";
 "Select" = "Selectează";
 "Select All" = "Selectează tot";
@@ -136,6 +137,7 @@
 "Open System Group" = "Deschide grupul de sistem";
 "A folder or file path" = "O cale de dosar sau fișier";
 "Cannot create folder" = "Nu se poate crea dosarul";
+"Cannot create file" = "Nu se poate crea fișierul";
 "Cannot rename" = "Nu se poate redenumi";
 "Cannot delete" = "Nu se poate șterge";
 "Cannot delete backup" = "Nu se poate șterge copia de rezervă";

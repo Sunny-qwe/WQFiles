@@ -36,6 +36,7 @@
 "Copy Identifier" = "पहचानकर्ता कॉपी करें";
 "Copy Path" = "पाथ कॉपी करें";
 "New Folder" = "नया फ़ोल्डर";
+"New File" = "नई फ़ाइल";
 "Import File" = "फ़ाइल इंपोर्ट करें";
 "Select" = "चुनें";
 "Select All" = "सभी चुनें";
@@ -136,6 +137,7 @@
 "Open System Group" = "सिस्टम समूह खोलें";
 "A folder or file path" = "फ़ोल्डर या फ़ाइल पाथ";
 "Cannot create folder" = "फ़ोल्डर नहीं बनाया जा सकता";
+"Cannot create file" = "फ़ाइल नहीं बनाई जा सकती";
 "Cannot rename" = "नाम नहीं बदला जा सकता";
 "Cannot delete" = "हटाया नहीं जा सकता";
 "Cannot delete backup" = "बैकअप हटाया नहीं जा सकता";

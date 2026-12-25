@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopiraj identifikator";
 "Copy Path" = "Kopiraj putanju";
 "New Folder" = "Nova fascikla";
+"New File" = "Nova datoteka";
 "Import File" = "Uvezi datoteku";
 "Select" = "Izaberi";
 "Select All" = "Izaberi sve";
@@ -136,6 +137,7 @@
 "Open System Group" = "Otvori sistemsku grupu";
 "A folder or file path" = "Putanja fascikle ili datoteke";
 "Cannot create folder" = "Nije moguće napraviti fasciklu";
+"Cannot create file" = "Nije moguće napraviti datoteku";
 "Cannot rename" = "Nije moguće preimenovati";
 "Cannot delete" = "Nije moguće obrisati";
 "Cannot delete backup" = "Nije moguće obrisati rezervnu kopiju";

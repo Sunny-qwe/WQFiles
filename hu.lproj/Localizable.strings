@@ -36,6 +36,7 @@
 "Copy Identifier" = "Azonosító másolása";
 "Copy Path" = "Elérési út másolása";
 "New Folder" = "Új mappa";
+"New File" = "Új fájl";
 "Import File" = "Fájl importálása";
 "Select" = "Kijelölés";
 "Select All" = "Összes kijelölése";
@@ -136,6 +137,7 @@
 "Open System Group" = "Rendszercsoport megnyitása";
 "A folder or file path" = "Mappa- vagy fájlútvonal";
 "Cannot create folder" = "Nem hozható létre mappa";
+"Cannot create file" = "Nem hozható létre fájl";
 "Cannot rename" = "Nem nevezhető át";
 "Cannot delete" = "Nem törölhető";
 "Cannot delete backup" = "A biztonsági mentés nem törölhető";

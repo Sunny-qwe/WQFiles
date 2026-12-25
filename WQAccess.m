@@ -2628,6 +2628,9 @@ BOOL wq_create_file(NSString *path, NSData *data, NSString **errorText)
         if (errorText) *errorText = WQLocalized(@"Invalid file path");
         return NO;
     }
+    // As in wq_create_file_from: no new -wal or -journal next to an open database.
+    NSString *refusal = wq_sqlite_is_companion(path.lastPathComponent) ? wq_sqlite_family_refusal(path) : nil;
+    if (refusal) { if (errorText) *errorText = refusal; return NO; }
     NSString *parentPath = path.stringByDeletingLastPathComponent;
     int parent = wq_open_directory_flags(parentPath, O_SEARCH);
     if (parent < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }

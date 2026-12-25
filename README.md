@@ -357,7 +357,8 @@ between them.
   not even iOS unless it removes the lock itself. iOS may refuse to lock some
   files. Copies and backups of a locked file aren't locked, and the Cache
   Cleaner still removes locked files.
-- **••• menu**: **Search Inside Folders…** (names in all subfolders; tap
+- **••• menu**: **New Folder** and **New File** (an empty file; tap it to
+  write in it), **Search Inside Folders…** (names in all subfolders; tap
   **Select** in the results to move or delete several at once),
   **Largest Files** (the 100 biggest below the folder), **Disk Usage** (a
   pie chart of what takes up the space; tap a slice or row to go deeper, small
@@ -401,8 +402,10 @@ between them.
   temporary folder first. Videos open in full screen; ✕ or a swipe down closes
   them, and pinching fills the screen.
 - **Images** open in full screen. Pinch or double-tap to zoom, tap once for the
-  name, Share and Open As, and close with ✕ or a swipe down.
-- **Text**: text is editable, plists can also be edited as XML text. Syntax
+  name, Back, Share and Open As, and close with a swipe down or from the left
+  edge. With VoiceOver on there is also a close button.
+- **Text**: text is editable, plists can also be edited as XML text. Line
+  numbers on the left are only shown, never copied or saved. Syntax
   colors (up to 1 MB) for XML/plist, JSON, YAML, INI/TOML, CSS,
   SQL, Markdown, C/Objective-C, Swift, JavaScript/TypeScript, Java/Kotlin, Go,
   Rust, Python, shell, Ruby and Lua.

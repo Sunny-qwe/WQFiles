@@ -36,6 +36,7 @@
 "Copy Identifier" = "Afrita auðkenni";
 "Copy Path" = "Afrita slóð";
 "New Folder" = "Ný mappa";
+"New File" = "Ný skrá";
 "Import File" = "Flytja inn skrá";
 "Select" = "Velja";
 "Select All" = "Velja allt";
@@ -136,6 +137,7 @@
 "Open System Group" = "Opna kerfishóp";
 "A folder or file path" = "Möppu- eða skráarslóð";
 "Cannot create folder" = "Ekki er hægt að búa til möppu";
+"Cannot create file" = "Ekki er hægt að búa til skrá";
 "Cannot rename" = "Ekki er hægt að endurnefna";
 "Cannot delete" = "Ekki er hægt að eyða";
 "Cannot delete backup" = "Ekki er hægt að eyða afriti";

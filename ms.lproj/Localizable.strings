@@ -36,6 +36,7 @@
 "Copy Identifier" = "Salin Pengecam";
 "Copy Path" = "Salin Laluan";
 "New Folder" = "Folder Baharu";
+"New File" = "Fail Baharu";
 "Import File" = "Import Fail";
 "Select" = "Pilih";
 "Select All" = "Pilih Semua";
@@ -136,6 +137,7 @@
 "Open System Group" = "Buka Kumpulan Sistem";
 "A folder or file path" = "Laluan folder atau fail";
 "Cannot create folder" = "Tidak dapat mencipta folder";
+"Cannot create file" = "Tidak dapat mencipta fail";
 "Cannot rename" = "Tidak dapat menamakan semula";
 "Cannot delete" = "Tidak dapat memadam";
 "Cannot delete backup" = "Tidak dapat memadam sandaran";

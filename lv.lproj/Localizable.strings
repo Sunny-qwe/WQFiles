@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopēt identifikatoru";
 "Copy Path" = "Kopēt ceļu";
 "New Folder" = "Jauna mape";
+"New File" = "Jauns fails";
 "Import File" = "Importēt failu";
 "Select" = "Atlasīt";
 "Select All" = "Atlasīt visu";
@@ -136,6 +137,7 @@
 "Open System Group" = "Atvērt sistēmas grupu";
 "A folder or file path" = "Mapes vai faila ceļš";
 "Cannot create folder" = "Nevar izveidot mapi";
+"Cannot create file" = "Nevar izveidot failu";
 "Cannot rename" = "Nevar pārdēvēt";
 "Cannot delete" = "Nevar izdzēst";
 "Cannot delete backup" = "Nevar izdzēst dublējumu";

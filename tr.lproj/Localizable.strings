@@ -36,6 +36,7 @@
 "Copy Identifier" = "Tanımlayıcıyı Kopyala";
 "Copy Path" = "Yolu Kopyala";
 "New Folder" = "Yeni Klasör";
+"New File" = "Yeni Dosya";
 "Import File" = "Dosya Aktar";
 "Select" = "Seç";
 "Select All" = "Tümünü Seç";
@@ -136,6 +137,7 @@
 "Open System Group" = "Sistem Grubunu Aç";
 "A folder or file path" = "Bir klasör veya dosya yolu";
 "Cannot create folder" = "Klasör oluşturulamıyor";
+"Cannot create file" = "Dosya oluşturulamıyor";
 "Cannot rename" = "Yeniden adlandırılamıyor";
 "Cannot delete" = "Silinemiyor";
 "Cannot delete backup" = "Yedek silinemiyor";

@@ -36,6 +36,7 @@
 "Copy Identifier" = "העתקת מזהה";
 "Copy Path" = "העתקת נתיב";
 "New Folder" = "תיקייה חדשה";
+"New File" = "קובץ חדש";
 "Import File" = "ייבוא קובץ";
 "Select" = "בחירה";
 "Select All" = "בחירת הכול";
@@ -136,6 +137,7 @@
 "Open System Group" = "פתיחת קבוצת מערכת";
 "A folder or file path" = "נתיב של תיקייה או קובץ";
 "Cannot create folder" = "לא ניתן ליצור תיקייה";
+"Cannot create file" = "לא ניתן ליצור קובץ";
 "Cannot rename" = "לא ניתן לשנות שם";
 "Cannot delete" = "לא ניתן למחוק";
 "Cannot delete backup" = "לא ניתן למחוק גיבוי";

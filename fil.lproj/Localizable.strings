@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopyahin ang Identifier";
 "Copy Path" = "Kopyahin ang Path";
 "New Folder" = "Bagong Folder";
+"New File" = "Bagong File";
 "Import File" = "Mag-import ng File";
 "Select" = "Piliin";
 "Select All" = "Piliin Lahat";
@@ -136,6 +137,7 @@
 "Open System Group" = "Buksan ang System Group";
 "A folder or file path" = "Path ng folder o file";
 "Cannot create folder" = "Hindi makagawa ng folder";
+"Cannot create file" = "Hindi makagawa ng file";
 "Cannot rename" = "Hindi mapalitan ang pangalan";
 "Cannot delete" = "Hindi matanggal";
 "Cannot delete backup" = "Hindi matanggal ang backup";
