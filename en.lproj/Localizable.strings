@@ -36,6 +36,7 @@
 "Copy Identifier" = "Copy Identifier";
 "Copy Path" = "Copy Path";
 "New Folder" = "New Folder";
+"New File" = "New File";
 "Import File" = "Import File";
 "Select" = "Select";
 "Select All" = "Select All";
@@ -136,6 +137,7 @@
 "Open System Group" = "Open System Group";
 "A folder or file path" = "A folder or file path";
 "Cannot create folder" = "Cannot create folder";
+"Cannot create file" = "Cannot create file";
 "Cannot rename" = "Cannot rename";
 "Cannot delete" = "Cannot delete";
 "Cannot delete backup" = "Cannot delete backup";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Only the name shown in WQ Files changes. Leave it empty to show the original name again.";
 "Save to Files…" = "Save to Files…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Left out: %lu. These items couldn't be read, or are links or special files.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead.";

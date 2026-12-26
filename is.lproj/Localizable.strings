@@ -36,6 +36,7 @@
 "Copy Identifier" = "Afrita auðkenni";
 "Copy Path" = "Afrita slóð";
 "New Folder" = "Ný mappa";
+"New File" = "Ný skrá";
 "Import File" = "Flytja inn skrá";
 "Select" = "Velja";
 "Select All" = "Velja allt";
@@ -136,6 +137,7 @@
 "Open System Group" = "Opna kerfishóp";
 "A folder or file path" = "Möppu- eða skráarslóð";
 "Cannot create folder" = "Ekki er hægt að búa til möppu";
+"Cannot create file" = "Ekki er hægt að búa til skrá";
 "Cannot rename" = "Ekki er hægt að endurnefna";
 "Cannot delete" = "Ekki er hægt að eyða";
 "Cannot delete backup" = "Ekki er hægt að eyða afriti";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Aðeins heitið sem birtist í WQ Files breytist. Hafðu það autt til að birta upprunalega heitið aftur.";
 "Save to Files…" = "Vista í Files…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Sleppt: %lu. Ekki tókst að lesa þessi atriði, eða þau eru tenglar eða sérstakar skrár.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Þetta er hluti af mynda-, tónlistar- eða hringitónasafninu þínu. Ef þú eyðir því hér getur safnið skemmst. Eyddu því frekar í Photos- eða Music-appinu ef hægt er.";

@@ -134,6 +134,52 @@ static void TestLocalCarrierAndRewrite(void)
     WQCheck([again isEqualToData:rewritten]);
 }
 
+// A bookmark without a FileProvider identifier gets a placeholder one, which
+// the normal carrier code then reads and rewrites like a real one.
+static void TestPlaceholderCarrier(void)
+{
+    // The fixture's identifier entry under another key: none is left.
+    NSMutableData *plain = [Fixture(@"some other record") mutableCopy];
+    uint32_t toc = 0;
+    [plain getBytes:&toc range:NSMakeRange(16, 4)];
+    Put32(plain, 16 + OSSwapLittleToHostInt32(toc) + 20, 0x3000);
+    WQCheck(wq_bm_record(plain, 0x2070) == nil);
+    WQCheck(wq_bm_rebuild(plain, 0x2070, [@"x" dataUsingEncoding:NSUTF8StringEncoding], 0x0101) == nil);
+    WQCheck(!wq_hd_carrier_from_bookmark(plain, NULL, NULL));
+
+    NSData *made = wq_hd_bookmark_with_placeholder(plain);
+    NSData *carrier = nil;
+    NSString *blob = nil;
+    WQCheck(wq_hd_carrier_from_bookmark(made, &carrier, &blob));
+    WQCheck([blob isEqualToString:@"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="]);
+    WQCheck([wq_bm_record(made, 0x1000) isEqualToData:wq_bm_record(plain, 0x1000)]);
+    WQCheck([wq_bm_record(made, 0x3000) isEqualToData:wq_bm_record(plain, 0x3000)]);
+    uint32_t length = 0;
+    [made getBytes:&length range:NSMakeRange(4, 4)];
+    WQCheck(OSSwapLittleToHostInt32(length) == made.length);
+
+    NSString *target = @"fp:/AAAA=/com.apple.mobileslideshow.PhotosFileProvider//../../../../Data/Application";
+    NSData *forged = wq_bm_rebuild(made, 0x2070, [target dataUsingEncoding:NSUTF8StringEncoding], 0x0101);
+    WQCheck([Identifier(forged) isEqualToString:target]);
+
+    // A real identifier is never replaced by the placeholder.
+    WQCheck(wq_hd_bookmark_with_placeholder(Fixture(@"fp:/real=/com.apple.FileProvider.LocalStorage//fid=2")) == nil);
+    WQCheck(wq_hd_bookmark_with_placeholder(nil) == nil);
+    WQCheck(wq_hd_bookmark_with_placeholder([plain subdataWithRange:NSMakeRange(0, 12)]) == nil);
+
+    // A bookmark macOS made still resolves with a record added to it. Under a
+    // key macOS ignores: it follows the placeholder's own key to the "On My
+    // iPhone" provider, which a Mac doesn't have.
+    NSURL *folder = [NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES];
+    NSData *real = [folder bookmarkDataWithOptions:0 includingResourceValuesForKeys:nil relativeToURL:nil error:NULL];
+    WQCheck(wq_hd_carrier_from_bookmark(wq_hd_bookmark_with_placeholder(real), NULL, NULL));
+    NSData *added = wq_bm_rebuild_adding(real, 0x2071, [@"extra" dataUsingEncoding:NSUTF8StringEncoding], 0x0101, YES);
+    WQCheck(added.length > real.length);
+    NSURL *back = [NSURL URLByResolvingBookmarkData:added options:NSURLBookmarkResolutionWithoutUI relativeToURL:nil
+                                bookmarkDataIsStale:NULL error:NULL];
+    WQCheck([back.URLByResolvingSymlinksInPath.path isEqualToString:folder.URLByResolvingSymlinksInPath.path]);
+}
+
 static void TestMalformedBookmarks(void)
 {
     NSData *valid = Fixture(@"fp:/blob/com.apple.FileProvider.LocalStorage//fid=1");
@@ -307,6 +353,7 @@ int main(void)
 {
     @autoreleasepool {
         Run("TestLocalCarrierAndRewrite", ^{ TestLocalCarrierAndRewrite(); });
+        Run("TestPlaceholderCarrier", ^{ TestPlaceholderCarrier(); });
         Run("TestMalformedBookmarks", ^{ TestMalformedBookmarks(); });
         Run("TestFpIdentifierParsing", ^{ TestFpIdentifierParsing(); });
         Run("TestListingReturnsFullPaths", ^{ TestListingReturnsFullPaths(); });

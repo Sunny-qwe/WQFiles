@@ -36,6 +36,7 @@
 "Copy Identifier" = "식별자 복사";
 "Copy Path" = "경로 복사";
 "New Folder" = "새로운 폴더";
+"New File" = "새로운 파일";
 "Import File" = "파일 가져오기";
 "Select" = "선택";
 "Select All" = "전체 선택";
@@ -136,6 +137,7 @@
 "Open System Group" = "시스템 그룹 열기";
 "A folder or file path" = "폴더 또는 파일 경로";
 "Cannot create folder" = "폴더를 생성할 수 없습니다";
+"Cannot create file" = "파일을 생성할 수 없습니다";
 "Cannot rename" = "이름을 변경할 수 없습니다";
 "Cannot delete" = "삭제할 수 없습니다";
 "Cannot delete backup" = "백업을 삭제할 수 없습니다";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "WQ Files에 표시되는 이름만 변경됩니다. 원래 이름을 다시 표시하려면 비워 두세요.";
 "Save to Files…" = "파일에 저장…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "제외됨: %lu. 읽을 수 없거나 링크 또는 특수 파일인 항목입니다.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "사진, 음악 또는 벨소리 보관함의 일부입니다. 여기에서 삭제하면 보관함이 손상될 수 있습니다. 가능하면 사진 앱이나 음악 앱에서 삭제하세요.";

@@ -507,13 +507,15 @@ static NSData *wq_bm_record(NSData *bm, uint32_t key)
 }
 
 // Full rebuild replacing ONE TOC key's record wholesale (new bytes and type).
-static __attribute__((unused)) NSData *wq_bm_rebuild(NSData *src, uint32_t key, NSData *newRec, uint32_t newType)
+// A key the bookmark doesn't have is refused, or added to the first TOC when
+// `add` is set.
+static NSData *wq_bm_rebuild_adding(NSData *src, uint32_t key, NSData *newRec, uint32_t newType, BOOL add)
 {
     BOOL ok = YES;
     uint32_t hdr = wq_bm_read32(src, 12, &ok);
     if (!ok || hdr < 16 || hdr > src.length) return nil;
     uint32_t targetOff = wq_bm_key_offset(src, hdr, key);
-    if (targetOff == UINT32_MAX) return nil;   // we only replace an existing key
+    if (targetOff == UINT32_MAX && !(add && newRec.length)) return nil;
 
     NSMutableArray *tocIDs = [NSMutableArray array], *tocEntries = [NSMutableArray array];
     uint32_t tocOff = wq_bm_read32(src, hdr, &ok);
@@ -535,6 +537,15 @@ static __attribute__((unused)) NSData *wq_bm_rebuild(NSData *src, uint32_t key, 
         tocOff = next;
     }
     if (!tocIDs.count) return nil;
+    if (targetOff == UINT32_MAX) {
+        // Before the first larger key: real bookmarks list them in order.
+        // No record sits at UINT32_MAX, so the entry stands for newRec.
+        NSMutableArray *first = tocEntries[0];
+        if (first.count >= 256) return nil;
+        NSUInteger at = 0;
+        while (at < first.count && [first[at][0] unsignedIntValue] < key) at++;
+        [first insertObject:@[@(key), @(UINT32_MAX)] atIndex:at];
+    }
 
     NSMutableData *body = [NSMutableData data];
     uint32_t zero = 0;
@@ -583,6 +594,11 @@ static __attribute__((unused)) NSData *wq_bm_rebuild(NSData *src, uint32_t key, 
     uint32_t total = OSSwapHostToLittleInt32((uint32_t)out.length);
     [out replaceBytesInRange:NSMakeRange(4, 4) withBytes:&total length:4];
     return out;
+}
+
+static __attribute__((unused)) NSData *wq_bm_rebuild(NSData *src, uint32_t key, NSData *newRec, uint32_t newType)
+{
+    return wq_bm_rebuild_adding(src, key, newRec, newType, NO);
 }
 
 // The same bookmark without its sandbox extensions (keys 0xf080 read-write,
@@ -723,6 +739,18 @@ static BOOL wq_hd_carrier_from_bookmark(NSData *b, NSData **outBM, NSString **ou
     if (outBM) *outBM = b;
     if (outBlob) *outBlob = blob;
     return YES;
+}
+
+// A plain bookmark with a placeholder where a FileProvider one has its opaque
+// prefix. hotd0g's author found that the resolving path never checks the
+// prefix, and Facet and GestaltX (huami1314, GPL-3.0) fall back to one too.
+// Whether an iOS version really takes it is only known after a grant: see
+// wq_hd_placeholder_carrier. Nil for a bookmark that has an identifier.
+static __attribute__((unused)) NSData *wq_hd_bookmark_with_placeholder(NSData *bookmark)
+{
+    if (!bookmark.length || wq_bm_record(bookmark, 0x2070)) return nil;
+    NSString *fpid = @"fp:/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=/com.apple.FileProvider.LocalStorage//fid=2";
+    return wq_bm_rebuild_adding(bookmark, 0x2070, [fpid dataUsingEncoding:NSUTF8StringEncoding], 0x0101, YES);
 }
 
 static BOOL wq_hd_bookmark_for(NSString *path, NSData **outBM, NSError **outError)
@@ -880,9 +908,53 @@ static BOOL wq_hd_find_automatic_carrier(NSData **outBM, NSString **outBlob)
     return NO;
 }
 
+// The last automatic step, when no folder has a FileProvider identifier (iOS
+// 17.0 without iCloud Drive, #107; LiveContainer, where Documents isn't WQ
+// Files' own): WQ Files' own folder with a placeholder. Accepted only after it
+// opened the app folders; otherwise Local Setup asks for a folder as before.
+static BOOL wq_hd_placeholder_carrier(NSData **outBM, NSString **outBlob)
+{
+    NSString *target = [kContainersRoot stringByAppendingPathComponent:@"Data/Application"];
+    NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSMutableArray<NSString *> *folders = [NSMutableArray arrayWithObject:NSHomeDirectory()];
+    if (documents.length) [folders addObject:documents];
+    for (NSString *folder in folders) {
+        NSString *name = folder == documents ? @"Documents" : @"the app's folder";
+        NSData *plain = nil, *carrier = nil;
+        NSString *blob = nil;
+        if (!wq_hd_bookmark_for(folder, &plain, NULL) ||
+            !wq_hd_carrier_from_bookmark(wq_hd_bookmark_with_placeholder(plain), &carrier, &blob)) {
+            wq_log(@"hotdog: placeholder carrier from %@: no usable bookmark", name);
+            continue;
+        }
+        NSString *fpid = [NSString stringWithFormat:@"fp:/%@/%@//%@", blob, kPhotosProvider, wq_hd_photos_item(target)];
+        NSData *forged = wq_bm_rebuild(carrier, 0x2070, [fpid dataUsingEncoding:NSUTF8StringEncoding], 0x0101);
+        NSString *resolved = nil, *error = nil;
+        NSData *scope = nil;
+        if (!forged || !wq_hd_resolve_bookmark(forged, &resolved, &scope, 6.0, &error) || !scope.length) {
+            wq_log(@"hotdog: placeholder carrier from %@: refused (%@)", name, error ?: @"no token");
+            continue;
+        }
+        int64_t handle = wq_hd_consume_scope(scope);
+        // The path too: the folder may be open already through worse_query.
+        BOOL opens = handle >= 0 && [wq_hd_norm(resolved) isEqualToString:target] && wq_hd_openable(target);
+        if (handle >= 0) wq_hd_release(handle);
+        if (!opens) {
+            wq_log(@"hotdog: placeholder carrier from %@: the token doesn't open the app folders", name);
+            continue;
+        }
+        wq_log(@"hotdog: placeholder carrier from %@ works; no folder has to be chosen", name);
+        if (outBM) *outBM = carrier;
+        if (outBlob) *outBlob = blob;
+        return YES;
+    }
+    return NO;
+}
+
 #endif
 
-static void wq_hd_install_carrier(NSData *bm, NSString *blob)
+// `save` NO: for this launch only.
+static void wq_hd_install_carrier(NSData *bm, NSString *blob, BOOL save)
 {
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
@@ -890,7 +962,7 @@ static void wq_hd_install_carrier(NSData *bm, NSString *blob)
     gCarrierBlob = blob;
     gHDCarrierSearched = YES;
     gHDCarrierSearchFailed = NO;
-    [NSUserDefaults.standardUserDefaults setObject:bm forKey:kWQHotdogCarrierPref];
+    if (save) [NSUserDefaults.standardUserDefaults setObject:bm forKey:kWQHotdogCarrierPref];
     [lock unlock];
     wq_hd_clear_failures();
 }
@@ -946,16 +1018,27 @@ static BOOL wq_hd_carrier_search(NSData **outBM, NSString **outBlob)
 
     NSData *bm = nil;
     NSString *blob = nil;
+#ifdef WQ_HOTDOG_PLACEHOLDER_TEST
+    // Test builds: as if no folder had an identifier (WQ_EXTRA_CFLAGS).
+    wq_log(@"hotdog: TEST BUILD: saved and automatic carriers are skipped");
+    if (wq_hd_placeholder_carrier(&bm, &blob)) wq_hd_install_carrier(bm, blob, NO);
+    (void)wq_hd_find_automatic_carrier;
+#else
     NSData *saved = [NSUserDefaults.standardUserDefaults dataForKey:kWQHotdogCarrierPref];
     if (wq_hd_carrier_from_bookmark(saved, &bm, &blob)) {
-        wq_hd_install_carrier(bm, blob);
+        wq_hd_install_carrier(bm, blob, YES);
         wq_log(@"hotdog: using saved FileProvider carrier");
     } else {
         if (saved) [NSUserDefaults.standardUserDefaults removeObjectForKey:kWQHotdogCarrierPref];
         if (wq_hd_find_automatic_carrier(&bm, &blob)) {
-            wq_hd_install_carrier(bm, blob);
+            wq_hd_install_carrier(bm, blob, YES);
+        } else if (wq_hd_placeholder_carrier(&bm, &blob)) {
+            // Not saved: tried again at every launch, so an iOS update that
+            // stops taking it leads to Local Setup and not to empty lists.
+            wq_hd_install_carrier(bm, blob, NO);
         }
     }
+#endif
     BOOL ok = bm.length && blob.length;
     [lock lock];
     gHDCarrierSearchFailed = !ok;
@@ -979,7 +1062,7 @@ BOOL wq_hotdog_set_carrier_url(NSURL *url)
     NSData *bm = nil;
     NSString *blob = nil;
     if (!wq_hd_carrier_from_url(url, url.lastPathComponent ?: @"picked item", &bm, &blob)) return NO;
-    wq_hd_install_carrier(bm, blob);
+    wq_hd_install_carrier(bm, blob, YES);
     wq_log(@"hotdog: local carrier saved (%lu bookmark bytes)", (unsigned long)bm.length);
     return YES;
 }

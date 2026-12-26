@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopiraj identifikator";
 "Copy Path" = "Kopiraj putanju";
 "New Folder" = "Nova mapa";
+"New File" = "Nova datoteka";
 "Import File" = "Uvezi datoteku";
 "Select" = "Odaberi";
 "Select All" = "Odaberi sve";
@@ -136,6 +137,7 @@
 "Open System Group" = "Otvori grupu sustava";
 "A folder or file path" = "Putanja mape ili datoteke";
 "Cannot create folder" = "Nije moguće izraditi mapu";
+"Cannot create file" = "Nije moguće izraditi datoteku";
 "Cannot rename" = "Nije moguće preimenovati";
 "Cannot delete" = "Nije moguće izbrisati";
 "Cannot delete backup" = "Nije moguće izbrisati sigurnosnu kopiju";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Mijenja se samo naziv prikazan u aplikaciji WQ Files. Ostavite ga praznim da se ponovno prikaže izvorni naziv.";
 "Save to Files…" = "Spremi u Datoteke…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Izostavljeno: %lu. Te stavke nije bilo moguće pročitati ili su poveznice ili posebne datoteke.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Ovo je dio vaše biblioteke fotografija, glazbe ili melodija zvona. Brisanje ovdje može oštetiti biblioteku. Ako je moguće, izbrišite to u aplikaciji Foto ili Glazba.";

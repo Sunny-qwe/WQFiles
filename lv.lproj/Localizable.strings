@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopēt identifikatoru";
 "Copy Path" = "Kopēt ceļu";
 "New Folder" = "Jauna mape";
+"New File" = "Jauns fails";
 "Import File" = "Importēt failu";
 "Select" = "Atlasīt";
 "Select All" = "Atlasīt visu";
@@ -136,6 +137,7 @@
 "Open System Group" = "Atvērt sistēmas grupu";
 "A folder or file path" = "Mapes vai faila ceļš";
 "Cannot create folder" = "Nevar izveidot mapi";
+"Cannot create file" = "Nevar izveidot failu";
 "Cannot rename" = "Nevar pārdēvēt";
 "Cannot delete" = "Nevar izdzēst";
 "Cannot delete backup" = "Nevar izdzēst dublējumu";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Mainās tikai WQ Files redzamais nosaukums. Atstājiet to tukšu, lai atkal rādītu sākotnējo nosaukumu.";
 "Save to Files…" = "Saglabāt lietotnē Faili…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Izlaisti: %lu. Šos vienumus nevarēja nolasīt, vai arī tie ir saites vai īpaši faili.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Šī ir daļa no jūsu fotoattēlu, mūzikas vai zvana signālu bibliotēkas. Dzēšot šeit, bibliotēku var sabojāt. Ja iespējams, izdzēsiet to lietotnē Photos vai Music.";

@@ -36,6 +36,7 @@
 "Copy Identifier" = "คัดลอกตัวระบุ";
 "Copy Path" = "คัดลอกพาธ";
 "New Folder" = "โฟลเดอร์ใหม่";
+"New File" = "ไฟล์ใหม่";
 "Import File" = "นำเข้าไฟล์";
 "Select" = "เลือก";
 "Select All" = "เลือกทั้งหมด";
@@ -136,6 +137,7 @@
 "Open System Group" = "เปิดกลุ่มระบบ";
 "A folder or file path" = "พาธโฟลเดอร์หรือไฟล์";
 "Cannot create folder" = "ไม่สามารถสร้างโฟลเดอร์ได้";
+"Cannot create file" = "ไม่สามารถสร้างไฟล์ได้";
 "Cannot rename" = "ไม่สามารถเปลี่ยนชื่อได้";
 "Cannot delete" = "ไม่สามารถลบได้";
 "Cannot delete backup" = "ไม่สามารถลบข้อมูลสำรองได้";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "เปลี่ยนเฉพาะชื่อที่แสดงใน WQ Files เว้นว่างไว้เพื่อแสดงชื่อเดิมอีกครั้ง";
 "Save to Files…" = "บันทึกไปยังแอปไฟล์…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "ไม่ได้รวม: %lu รายการเหล่านี้อ่านไม่ได้ หรือเป็นลิงก์หรือไฟล์พิเศษ";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "รายการนี้เป็นส่วนหนึ่งของคลังรูปภาพ เพลง หรือเสียงเรียกเข้าของคุณ การลบที่นี่อาจทำให้คลังเสียหาย หากเป็นไปได้ ให้ลบในแอปรูปภาพหรือแอปเพลงแทน";

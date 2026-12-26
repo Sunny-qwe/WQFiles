@@ -36,6 +36,7 @@
 "Copy Identifier" = "نسخ المعرّف";
 "Copy Path" = "نسخ المسار";
 "New Folder" = "مجلد جديد";
+"New File" = "ملف جديد";
 "Import File" = "استيراد ملف";
 "Select" = "تحديد";
 "Select All" = "تحديد الكل";
@@ -136,6 +137,7 @@
 "Open System Group" = "فتح مجموعة النظام";
 "A folder or file path" = "مسار مجلد أو ملف";
 "Cannot create folder" = "تعذّر إنشاء المجلد";
+"Cannot create file" = "تعذّر إنشاء الملف";
 "Cannot rename" = "تعذّرت إعادة التسمية";
 "Cannot delete" = "تعذّر الحذف";
 "Cannot delete backup" = "تعذّر حذف النسخة الاحتياطية";
@@ -1487,3 +1489,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "يتغير الاسم المعروض في WQ Files فقط. اتركه فارغاً لعرض الاسم الأصلي مجدداً.";
 "Save to Files…" = "حفظ في الملفات…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "تم استبعاد: %lu. تعذّرت قراءة هذه العناصر، أو أنها روابط أو ملفات خاصة.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "هذا جزء من مكتبة الصور أو الموسيقى أو نغمات الرنين لديك. قد يؤدي حذفه من هنا إلى إتلاف المكتبة. إن أمكن، احذفه من تطبيق الصور أو الموسيقى.";

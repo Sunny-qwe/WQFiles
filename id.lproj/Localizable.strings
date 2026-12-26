@@ -36,6 +36,7 @@
 "Copy Identifier" = "Salin Identifier";
 "Copy Path" = "Salin Path";
 "New Folder" = "Folder Baru";
+"New File" = "File Baru";
 "Import File" = "Impor File";
 "Select" = "Pilih";
 "Select All" = "Pilih Semua";
@@ -136,6 +137,7 @@
 "Open System Group" = "Buka Grup Sistem";
 "A folder or file path" = "Path folder atau file";
 "Cannot create folder" = "Tidak dapat membuat folder";
+"Cannot create file" = "Tidak dapat membuat file";
 "Cannot rename" = "Tidak dapat mengubah nama";
 "Cannot delete" = "Tidak dapat menghapus";
 "Cannot delete backup" = "Tidak dapat menghapus cadangan";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Hanya nama yang ditampilkan di WQ Files yang berubah. Kosongkan untuk menampilkan kembali nama aslinya.";
 "Save to Files…" = "Simpan ke File…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Tidak disertakan: %lu. Item ini tidak dapat dibaca, atau merupakan tautan atau file khusus.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Ini bagian dari perpustakaan foto, musik, atau nada dering Anda. Menghapusnya di sini dapat merusak perpustakaan. Jika bisa, hapus di app Foto atau Musik.";

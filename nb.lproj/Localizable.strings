@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopier identifikator";
 "Copy Path" = "Kopier bane";
 "New Folder" = "Ny mappe";
+"New File" = "Ny fil";
 "Import File" = "Importer fil";
 "Select" = "Velg";
 "Select All" = "Velg alle";
@@ -136,6 +137,7 @@
 "Open System Group" = "Åpne systemgruppe";
 "A folder or file path" = "En mappe- eller filbane";
 "Cannot create folder" = "Kan ikke opprette mappe";
+"Cannot create file" = "Kan ikke opprette fil";
 "Cannot rename" = "Kan ikke gi nytt navn";
 "Cannot delete" = "Kan ikke slette";
 "Cannot delete backup" = "Kan ikke slette sikkerhetskopi";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Bare navnet som vises i WQ Files, endres. La det stå tomt for å vise det opprinnelige navnet igjen.";
 "Save to Files…" = "Arkiver i Filer…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Utelatt: %lu. Disse objektene kunne ikke leses, eller de er lenker eller spesialfiler.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Dette er en del av bilde-, musikk- eller ringetonebiblioteket ditt. Hvis du sletter det her, kan biblioteket bli skadet. Slett det om mulig i Bilder- eller Musikk-appen.";

@@ -307,6 +307,7 @@ int main(void)
             }
             NSString *created = [base stringByAppendingPathComponent:@"created"];
             check(wq_create_file(created, bytes(@"created"), &error) && has(created, @"created"), @"create_file succeeds through a parent descriptor");
+            check(!wq_create_file(created, [NSData data], &error) && has(created, @"created"), @"create_file never replaces an existing file");
             NSString *createdFrom = [base stringByAppendingPathComponent:@"created-from"];
             check(wq_create_file_from(createdFrom, streamSource, &error) && has(createdFrom, @"source changed while streaming"),
                   @"create_file_from succeeds when the source is stable");
@@ -368,6 +369,8 @@ int main(void)
             check(!wq_write_from_file(wal, replacement, &error) && has(wal, @"wal"), @"the -wal of a database in use is not replaced");
             check(!wq_create_file_from([db stringByAppendingString:@"-journal"], replacement, &error) &&
                   ![fm fileExistsAtPath:[db stringByAppendingString:@"-journal"]], @"no -journal is created next to a database in use");
+            check(!wq_create_file([db stringByAppendingString:@"-journal"], [NSData data], &error) &&
+                  ![fm fileExistsAtPath:[db stringByAppendingString:@"-journal"]], @"New File makes no -journal next to a database in use");
             error = nil;
             check(!wq_rename(db, @"renamed.sqlite", &error) && has(db, @"db") && error.length,
                   @"a database in use is not renamed away from its -wal");

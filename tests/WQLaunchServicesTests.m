@@ -287,6 +287,74 @@ static void Test27_3ReleaseLayout(NSString *path)
     WQCheck([wq_bundle_path_for_id(@"com.example.app273r") hasSuffix:@"/Example273.app"]);
 }
 
+// iOS 26.7: 0x23c-byte app records (id +0x0c, container +0x64) and two kinds
+// of extension records. 0x104 bytes (id +0x00, container +0x50) for the first
+// 25 folders only, 0xe8 (container +0x64) for all 30. In the second kind the
+// id sits at `idOffset` and 0x0c holds the extension point, which looks like a
+// bundle id. The first `wrong` ids differ from the ones in the other records.
+static NSString *Plugin26(NSUInteger i)
+{
+    return [NSString stringWithFormat:@"/private/var/mobile/Containers/Data/PluginKitPlugin/%08lX-1323-451C-88F6-01AEE4F45958", (unsigned long)i + 1];
+}
+
+static NSData *Store26(NSUInteger idOffset, NSUInteger wrong)
+{
+    NSMutableData *data = [NSMutableData dataWithLength:0x10000];
+    memcpy(data.mutableBytes, "bdsl", 4);
+    const NSUInteger bundle = 0x200;
+    Put32(data, bundle + 4, 0x23c);
+    Put32(data, bundle + 8 + 0x0c, 1u << 2);
+    Put32(data, bundle + 8 + 0x64, 2u << 2);
+    Put32(data, bundle + 8 + 0x68, 3u << 2);
+    Put32(data, bundle + 8 + 0x70, 3u << 2);
+    PutString(data, 0x8000, 1, @"com.example.app26");
+    PutString(data, 0x8080, 2, kAppPath);
+    PutString(data, 0x8100, 3, @"Name26");
+    PutString(data, 0x8180, 4, @"com.apple.widgetkit-extension");
+    for (NSUInteger i = 0; i < 30; i++) {
+        uint32_t bid = (uint32_t)(10 + i), path = (uint32_t)(100 + i), other = (uint32_t)(200 + i);
+        if (i < 25) {
+            NSUInteger first = 0x500 + i * 0x120;
+            Put32(data, first + 4, 0x104);
+            Put32(data, first + 8 + 0x00, bid << 2);
+            Put32(data, first + 8 + 0x50, path << 2);
+        }
+        NSUInteger second = 0x3000 + i * 0x100;
+        Put32(data, second + 4, 0xe8);
+        Put32(data, second + 8 + 0x0c, 4u << 2);
+        Put32(data, second + 8 + idOffset, (i < wrong ? other : bid) << 2);
+        Put32(data, second + 8 + 0x64, path << 2);
+        PutString(data, 0x9000 + i * 0x40, bid, [NSString stringWithFormat:@"com.example.app26.ext%lu", (unsigned long)i]);
+        PutString(data, 0xa000 + i * 0x40, other, [NSString stringWithFormat:@"com.example.other%lu", (unsigned long)i]);
+        PutString(data, 0xb000 + i * 0x80, path, [Plugin26(i) stringByAppendingString:@"/"]);
+    }
+    return data;
+}
+
+static void Test26SecondExtensionRecords(NSString *path)
+{
+    [NSUserDefaults.standardUserDefaults setObject:path forKey:@"WQLaunchServicesStore"];
+    for (NSNumber *offset in @[@0x04, @0x00, @0x10]) {
+        WriteData(Store26(offset.unsignedIntegerValue, 0), path);
+        WQCheck([wq_bundle_id_for_container(kAppPath) isEqualToString:@"com.example.app26"]);
+        for (NSUInteger i = 0; i < 30; i++) {
+            NSString *expected = [NSString stringWithFormat:@"com.example.app26.ext%lu", (unsigned long)i];
+            WQCheck([wq_bundle_id_for_container(Plugin26(i)) isEqualToString:expected]);
+        }
+        WQCheck([wq_display_name(@"com.example.app26") isEqualToString:@"Name26"]);
+    }
+    // Ids that disagree with the known ones: nothing is taken from there, and
+    // the known ones stay.
+    WriteData(Store26(0x04, 2), path);
+    WQCheck([wq_bundle_id_for_container(Plugin26(0)) isEqualToString:@"com.example.app26.ext0"]);
+    WQCheck([wq_bundle_id_for_container(Plugin26(24)) isEqualToString:@"com.example.app26.ext24"]);
+    WQCheck(wq_bundle_id_for_container(Plugin26(25)) == nil);
+    // Only the extension point, no id at a known place: never used as an id.
+    WriteData(Store26(0x20, 0), path);
+    WQCheck([wq_bundle_id_for_container(Plugin26(3)) isEqualToString:@"com.example.app26.ext3"]);
+    WQCheck(wq_bundle_id_for_container(Plugin26(29)) == nil);
+}
+
 // iOS 18.5: app records 0x230 bytes (+0x0c id, +0x60 container, +0x6c
 // name, .app path at +0x00), plugin records 0xec bytes (+0x0c id, +0x60
 // container).
@@ -644,6 +712,7 @@ int main(void)
             TestContainerMapping(path);
             Test27_3Layout(path);
             Test27_3ReleaseLayout(path);
+            Test26SecondExtensionRecords(path);
             Test18_5Layout(path);
             Test16_4Layout(path);
             Test17_3Layout(path);

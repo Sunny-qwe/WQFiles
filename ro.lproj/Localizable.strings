@@ -36,6 +36,7 @@
 "Copy Identifier" = "Copiază identificatorul";
 "Copy Path" = "Copiază calea";
 "New Folder" = "Dosar nou";
+"New File" = "Fișier nou";
 "Import File" = "Importă fișier";
 "Select" = "Selectează";
 "Select All" = "Selectează tot";
@@ -136,6 +137,7 @@
 "Open System Group" = "Deschide grupul de sistem";
 "A folder or file path" = "O cale de dosar sau fișier";
 "Cannot create folder" = "Nu se poate crea dosarul";
+"Cannot create file" = "Nu se poate crea fișierul";
 "Cannot rename" = "Nu se poate redenumi";
 "Cannot delete" = "Nu se poate șterge";
 "Cannot delete backup" = "Nu se poate șterge copia de rezervă";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Se schimbă doar numele afișat în WQ Files. Lăsați-l gol pentru a afișa din nou numele original.";
 "Save to Files…" = "Salvează în Fișiere…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Omise: %lu. Aceste elemente nu au putut fi citite sau sunt linkuri ori fișiere speciale.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Acest element face parte din biblioteca ta de poze, muzică sau tonuri de apel. Ștergerea lui aici poate deteriora biblioteca. Dacă se poate, șterge-l în aplicația Poze sau Muzică.";

@@ -36,8 +36,27 @@ int main(void)
         WQCheck(WQUTF8CompletePrefixLength([NSData dataWithBytes:stray length:2]) == 2);
         WQCheck(WQUTF8CompletePrefixLength([NSData data]) == 0);
         WQCheck(WQUTF8Prefix(text, 100) == text);
+        // Line numbers (#148).
+        NSArray<NSNumber *> *(^starts)(NSString *) = ^(NSString *s) {
+            NSData *data = WQLineStarts(s);
+            NSMutableArray *all = [NSMutableArray new];
+            for (NSUInteger i = 0; i < data.length / sizeof(uint32_t); i++) [all addObject:@(((const uint32_t *)data.bytes)[i])];
+            return all;
+        };
+        WQCheck([starts(@"") isEqual:@[@0]]);
+        WQCheck([starts(@"one") isEqual:@[@0]]);
+        WQCheck([starts(@"a\nb\n") isEqual:(@[@0, @2, @4])]);
+        WQCheck([starts(@"a\r\nb\rc\n\nd") isEqual:(@[@0, @3, @5, @7, @8])]);
+        WQCheck([starts(@"\r\r\n\n") isEqual:(@[@0, @1, @3, @4])]);
+        WQCheck([starts(@"中😀\nx") isEqual:(@[@0, @4])]);
+        // \r\n split between two chunks is still one line break.
+        NSString *filler = [@"" stringByPaddingToLength:4095 withString:@"x" startingAtIndex:0];
+        WQCheck([starts([filler stringByAppendingString:@"\r\ny"]) isEqual:(@[@0, @4097])]);
+        NSData *lines = WQLineStarts(@"a\nbb\n\nc");   // 0, 2, 5, 6
+        NSUInteger line[] = {0, 0, 1, 1, 1, 2, 3, 3};
+        for (NSUInteger at = 0; at < 8; at++) WQCheck(WQLineIndexAt(lines, at) == line[at]);
     }
     if (failures) return 1;
-    printf("PASS: UTF-8 preview cut\n");
+    printf("PASS: UTF-8 preview cut and line starts\n");
     return 0;
 }

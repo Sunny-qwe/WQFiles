@@ -36,6 +36,7 @@
 "Copy Identifier" = "पहचानकर्ता कॉपी करें";
 "Copy Path" = "पाथ कॉपी करें";
 "New Folder" = "नया फ़ोल्डर";
+"New File" = "नई फ़ाइल";
 "Import File" = "फ़ाइल इंपोर्ट करें";
 "Select" = "चुनें";
 "Select All" = "सभी चुनें";
@@ -136,6 +137,7 @@
 "Open System Group" = "सिस्टम समूह खोलें";
 "A folder or file path" = "फ़ोल्डर या फ़ाइल पाथ";
 "Cannot create folder" = "फ़ोल्डर नहीं बनाया जा सकता";
+"Cannot create file" = "फ़ाइल नहीं बनाई जा सकती";
 "Cannot rename" = "नाम नहीं बदला जा सकता";
 "Cannot delete" = "हटाया नहीं जा सकता";
 "Cannot delete backup" = "बैकअप हटाया नहीं जा सकता";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "केवल WQ Files में दिखने वाला नाम बदलता है। मूल नाम फिर से दिखाने के लिए इसे खाली छोड़ें।";
 "Save to Files…" = "फ़ाइल में सेव करें…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "छोड़े गए: %lu। इन आइटम को पढ़ा नहीं जा सका, या ये लिंक या विशेष फ़ाइलें हैं।";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "यह आपकी फ़ोटो, संगीत या रिंगटोन लाइब्रेरी का हिस्सा है। इसे यहाँ मिटाने से लाइब्रेरी ख़राब हो सकती है। हो सके तो इसे फ़ोटो या संगीत ऐप में मिटाएँ।";

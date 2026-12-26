@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopírovať identifikátor";
 "Copy Path" = "Kopírovať cestu";
 "New Folder" = "Nový priečinok";
+"New File" = "Nový súbor";
 "Import File" = "Importovať súbor";
 "Select" = "Vybrať";
 "Select All" = "Vybrať všetko";
@@ -136,6 +137,7 @@
 "Open System Group" = "Otvoriť systémovú skupinu";
 "A folder or file path" = "Cesta k priečinku alebo súboru";
 "Cannot create folder" = "Priečinok sa nedá vytvoriť";
+"Cannot create file" = "Súbor sa nedá vytvoriť";
 "Cannot rename" = "Nedá sa premenovať";
 "Cannot delete" = "Nedá sa odstrániť";
 "Cannot delete backup" = "Záloha sa nedá odstrániť";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Zmení sa len názov zobrazený vo WQ Files. Nechajte ho prázdny, aby sa znova zobrazoval pôvodný názov.";
 "Save to Files…" = "Uložiť do Súborov…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Vynechané: %lu. Tieto položky sa nepodarilo prečítať alebo ide o odkazy či špeciálne súbory.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Toto je súčasť vašej knižnice fotiek, hudby alebo zvonení. Vymazanie tu môže knižnicu poškodiť. Ak je to možné, vymažte to v aplikácii Fotky alebo Hudba.";

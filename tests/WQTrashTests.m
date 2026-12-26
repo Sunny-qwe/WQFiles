@@ -167,6 +167,25 @@ int main(void)
         check(!wq_is_protected_folder(@"/private/var/mobile/Containers/Data/Application/4CE791DB-6B04-4A39-8F59-AF32BA61D494/Documents"),
               @"folders inside a container can be deleted");
         check(!wq_delete_tree(@"/private/var/mobile/Containers/Shared/AppGroup", nil, nil, NULL, NULL, &error), @"tree delete refuses protected");
+        // The photo, music and ringtone library (issue #147).
+        for (NSString *name in @[@"DCIM", @"PhotoData", @"iTunes_Control"]) {
+            NSString *folder = [@"/private/var/mobile/Media" stringByAppendingPathComponent:name];
+            NSString *inside = [folder stringByAppendingPathComponent:@"100APPLE"];
+            check(wq_is_protected_folder(folder) && wq_is_protected_folder([folder substringFromIndex:@"/private".length]),
+                  @"media library folder protected in both spellings");
+            check(!wq_delete_tree(folder, nil, nil, NULL, NULL, &error) &&
+                  !wq_delete_tree_permanently(folder, nil, nil, nil, NULL, &error), @"media library folder not deleted");
+            error = nil;
+            check(!wq_rename(folder, @"Renamed", &error) && [error containsString:@"can't be moved or renamed"], @"media library folder not renamed");
+            error = nil;
+            check(!wq_move(folder, data, &error) && [error containsString:@"can't be moved or renamed"], @"media library folder not moved");
+            check(!wq_is_protected_folder(inside) && wq_is_in_media_library(inside) &&
+                  wq_is_in_media_library([inside substringFromIndex:@"/private".length]), @"what is inside can be deleted, with a warning");
+            check(!wq_is_in_media_library(folder) && !wq_is_in_media_library([folder stringByAppendingString:@"2/x"]) &&
+                  !wq_is_protected_folder([folder stringByAppendingString:@"2"]), @"a similar name is not the library");
+        }
+        check(!wq_is_protected_folder(@"/private/var/mobile/Media/Downloads") && !wq_is_in_media_library(@"/private/var/mobile/Media/Downloads/x"),
+              @"other media folders stay as they were");
 
         check(wq_backup_stamp_date(@"20261111-175959-512-1") != nil && wq_backup_stamp_date(@"notastamp") == nil, @"stamp dates");
 

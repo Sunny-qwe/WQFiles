@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopiera identifierare";
 "Copy Path" = "Kopiera sökväg";
 "New Folder" = "Ny mapp";
+"New File" = "Ny fil";
 "Import File" = "Importera fil";
 "Select" = "Välj";
 "Select All" = "Välj alla";
@@ -136,6 +137,7 @@
 "Open System Group" = "Öppna systemgrupp";
 "A folder or file path" = "En mapp- eller filsökväg";
 "Cannot create folder" = "Det går inte att skapa mappen";
+"Cannot create file" = "Det går inte att skapa filen";
 "Cannot rename" = "Det går inte att byta namn";
 "Cannot delete" = "Det går inte att radera";
 "Cannot delete backup" = "Det går inte att radera säkerhetskopian";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Bara namnet som visas i WQ Files ändras. Lämna det tomt för att visa det ursprungliga namnet igen.";
 "Save to Files…" = "Spara i Filer…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Utelämnade: %lu. Objekten kunde inte läsas, eller är länkar eller specialfiler.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Det här är en del av ditt bild-, musik- eller ringsignalsbibliotek. Om du raderar det här kan biblioteket skadas. Radera det om möjligt i appen Bilder eller Musik.";

@@ -36,6 +36,7 @@
 "Copy Identifier" = "Скопировать идентификатор";
 "Copy Path" = "Скопировать путь";
 "New Folder" = "Новая папка";
+"New File" = "Новый файл";
 "Import File" = "Импортировать файл";
 "Select" = "Выбрать";
 "Select All" = "Выбрать все";
@@ -136,6 +137,7 @@
 "Open System Group" = "Открыть системную группу";
 "A folder or file path" = "Путь к папке или файлу";
 "Cannot create folder" = "Не удаётся создать папку";
+"Cannot create file" = "Не удаётся создать файл";
 "Cannot rename" = "Не удаётся переименовать";
 "Cannot delete" = "Не удаётся удалить";
 "Cannot delete backup" = "Не удаётся удалить резервную копию";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Изменится только имя, показываемое в WQ Files. Оставьте поле пустым, чтобы снова показывать исходное имя.";
 "Save to Files…" = "Сохранить в «Файлы»…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Пропущено: %lu. Эти объекты не удалось прочитать, либо это ссылки или специальные файлы.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Это часть медиатеки фото, музыки или рингтонов. Удаление здесь может повредить медиатеку. По возможности удалите это в приложении «Фото» или «Музыка».";

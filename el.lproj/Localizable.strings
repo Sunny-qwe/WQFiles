@@ -36,6 +36,7 @@
 "Copy Identifier" = "Αντιγραφή αναγνωριστικού";
 "Copy Path" = "Αντιγραφή διαδρομής";
 "New Folder" = "Νέος φάκελος";
+"New File" = "Νέο αρχείο";
 "Import File" = "Εισαγωγή αρχείου";
 "Select" = "Επιλογή";
 "Select All" = "Επιλογή όλων";
@@ -136,6 +137,7 @@
 "Open System Group" = "Άνοιγμα ομάδας συστήματος";
 "A folder or file path" = "Διαδρομή φακέλου ή αρχείου";
 "Cannot create folder" = "Δεν είναι δυνατή η δημιουργία φακέλου";
+"Cannot create file" = "Δεν είναι δυνατή η δημιουργία αρχείου";
 "Cannot rename" = "Δεν είναι δυνατή η μετονομασία";
 "Cannot delete" = "Δεν είναι δυνατή η διαγραφή";
 "Cannot delete backup" = "Δεν είναι δυνατή η διαγραφή του αντιγράφου ασφαλείας";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Αλλάζει μόνο το όνομα που εμφανίζεται στο WQ Files. Αφήστε το κενό για να εμφανίζεται ξανά το αρχικό όνομα.";
 "Save to Files…" = "Αποθήκευση στα Αρχεία…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Παραλείφθηκαν: %lu. Αυτά τα στοιχεία δεν ήταν δυνατό να διαβαστούν ή είναι σύνδεσμοι ή ειδικά αρχεία.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Αυτό ανήκει στη βιβλιοθήκη φωτογραφιών, μουσικής ή ήχων κλήσης σας. Η διαγραφή του εδώ μπορεί να καταστρέψει τη βιβλιοθήκη. Αν γίνεται, διαγράψτε το από την εφαρμογή Φωτογραφίες ή Μουσική.";

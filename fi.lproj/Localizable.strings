@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopioi tunniste";
 "Copy Path" = "Kopioi polku";
 "New Folder" = "Uusi kansio";
+"New File" = "Uusi tiedosto";
 "Import File" = "Tuo tiedosto";
 "Select" = "Valitse";
 "Select All" = "Valitse kaikki";
@@ -136,6 +137,7 @@
 "Open System Group" = "Avaa järjestelmäryhmä";
 "A folder or file path" = "Kansion tai tiedoston polku";
 "Cannot create folder" = "Kansiota ei voi luoda";
+"Cannot create file" = "Tiedostoa ei voi luoda";
 "Cannot rename" = "Nimeä ei voi muuttaa";
 "Cannot delete" = "Ei voi poistaa";
 "Cannot delete backup" = "Varmuuskopiota ei voi poistaa";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Vain WQ Filesissa näkyvä nimi muuttuu. Jätä tyhjäksi, niin alkuperäinen nimi näkyy taas.";
 "Save to Files…" = "Tallenna Tiedostoihin…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Jätetty pois: %lu. Näitä kohteita ei voitu lukea, tai ne ovat linkkejä tai erikoistiedostoja.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Tämä on osa kuva-, musiikki- tai soittoäänikirjastoasi. Poistaminen täällä voi vahingoittaa kirjastoa. Poista se mieluiten Kuvat- tai Musiikki-apissa.";

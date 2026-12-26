@@ -36,6 +36,7 @@
 "Copy Identifier" = "識別子をコピー";
 "Copy Path" = "パスをコピー";
 "New Folder" = "新規フォルダ";
+"New File" = "新規ファイル";
 "Import File" = "ファイルを読み込む";
 "Select" = "選択";
 "Select All" = "すべて選択";
@@ -136,6 +137,7 @@
 "Open System Group" = "システムグループを開く";
 "A folder or file path" = "フォルダまたはファイルのパス";
 "Cannot create folder" = "フォルダを作成できません";
+"Cannot create file" = "ファイルを作成できません";
 "Cannot rename" = "名前を変更できません";
 "Cannot delete" = "削除できません";
 "Cannot delete backup" = "バックアップを削除できません";
@@ -1487,3 +1489,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "変更されるのはWQ Filesに表示される名前だけです。空欄にすると元の名前の表示に戻ります。";
 "Save to Files…" = "“ファイル”に保存…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "除外: %lu。これらの項目は読み取れなかったか、リンクまたは特殊ファイルです。";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "これは写真、ミュージック、または着信音のライブラリの一部です。ここで削除するとライブラリが壊れることがあります。可能であれば、写真アプリまたはミュージックアプリで削除してください。";

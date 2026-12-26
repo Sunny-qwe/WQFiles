@@ -334,6 +334,121 @@ static NSString *wq_file_hex_dump(NSData *data, BOOL truncated)
 
 @end
 
+#pragma mark Line numbers (#148)
+
+// Tells its gutter about every layout: scrolling, typing, rotation and text
+// that is laid out late all pass through layoutSubviews.
+@interface WQNumberedTextView : UITextView
+@property (nonatomic, copy, nullable) dispatch_block_t didLayout;
+@end
+@implementation WQNumberedTextView
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    if (_didLayout) _didLayout();
+}
+@end
+
+// Draws the line numbers over the text view's left inset, so they are never
+// part of the text: not selected, copied, found or saved. Positions come from
+// caretRectForPosition: only, which works with both of UITextView's layout
+// engines; asking for layoutManager would switch iOS 16 and later to the old one.
+@interface WQLineGutter : UIView
+- (instancetype)initWithTextView:(UITextView *)textView;
+@property (nonatomic) BOOL on;   // off for "Loading…", errors and hex dumps
+- (void)textChanged;
+- (void)update;
+@end
+
+@implementation WQLineGutter {
+    __weak UITextView *_textView;
+    NSData *_starts;
+    NSUInteger _indexedLength;
+    BOOL _updating;
+    NSArray<NSArray<NSNumber *> *> *_marks;   // [line number, middle of its first row]
+    NSDictionary *_attributes;
+    UIEdgeInsets _plainInset;
+}
+
+- (instancetype)initWithTextView:(UITextView *)textView
+{
+    if ((self = [super initWithFrame:CGRectZero])) {
+        _textView = textView;
+        _plainInset = textView.textContainerInset;
+        _marks = @[];
+        _attributes = @{NSFontAttributeName: [UIFont monospacedDigitSystemFontOfSize:10 weight:UIFontWeightRegular],
+                        NSForegroundColorAttributeName: UIColor.secondaryLabelColor};
+        self.backgroundColor = UIColor.clearColor;
+        self.contentMode = UIViewContentModeRedraw;
+        self.clipsToBounds = YES;
+        self.userInteractionEnabled = NO;   // touches go to the text view below
+        self.isAccessibilityElement = NO;
+    }
+    return self;
+}
+
+- (void)setOn:(BOOL)on
+{
+    _on = on;
+    self.hidden = !on;
+    [self textChanged];
+}
+
+- (void)textChanged
+{
+    UITextView *view = _textView;
+    UIEdgeInsets inset = _plainInset;
+    if (_on) {
+        _starts = WQLineStarts(view.textStorage.string);
+        _indexedLength = view.textStorage.length;
+        // Room for two digits at least, so a short file doesn't shift at line 10.
+        NSUInteger digits = [@(_starts.length / sizeof(uint32_t)).stringValue length];
+        digits = MAX(digits, (NSUInteger)2);
+        inset.left = ceil([@"0" sizeWithAttributes:_attributes].width * digits) + 6;
+    } else {
+        _starts = nil;
+    }
+    if (!UIEdgeInsetsEqualToEdgeInsets(view.textContainerInset, inset)) view.textContainerInset = inset;
+    [view setNeedsLayout];
+}
+
+- (void)update
+{
+    UITextView *view = _textView;
+    if (!_on || _updating || !view) return;
+    _updating = YES;
+    // The text can change without a delegate call.
+    if (view.textStorage.length != _indexedLength) [self textChanged];
+    const uint32_t *starts = _starts.bytes;
+    NSUInteger count = _starts.length / sizeof *starts;
+    CGFloat top = CGRectGetMinY(view.bounds), bottom = CGRectGetMaxY(view.bounds);
+    NSMutableArray *marks = [NSMutableArray new];
+    UITextPosition *begin = view.beginningOfDocument;
+    UITextPosition *first = [view closestPositionToPoint:CGPointMake(view.textContainerInset.left, top)];
+    NSUInteger line = first ? WQLineIndexAt(_starts, (NSUInteger)MAX(0, [view offsetFromPosition:begin toPosition:first])) : count;
+    for (; line < count; line++) {
+        UITextPosition *at = [view positionFromPosition:begin offset:starts[line]];
+        CGRect caret = at ? [view caretRectForPosition:at] : CGRectNull;
+        if (!isfinite(CGRectGetMinY(caret)) || CGRectGetMinY(caret) > bottom) break;
+        if (CGRectGetMaxY(caret) >= top) [marks addObject:@[@(line + 1), @(CGRectGetMidY(caret) - top)]];
+    }
+    _updating = NO;
+    if ([marks isEqualToArray:_marks]) return;
+    _marks = marks;
+    [self setNeedsDisplay];
+}
+
+- (void)drawRect:(CGRect)__unused rect
+{
+    CGFloat right = _textView.textContainerInset.left;
+    for (NSArray<NSNumber *> *mark in _marks) {
+        NSString *number = mark[0].stringValue;
+        CGSize size = [number sizeWithAttributes:_attributes];
+        [number drawAtPoint:CGPointMake(right - size.width, mark[1].doubleValue - size.height / 2) withAttributes:_attributes];
+    }
+}
+@end
+
 @interface WQFileViewController : UIViewController <UITextViewDelegate, UIGestureRecognizerDelegate, WQUnsavedEditing>
 @property (nonatomic) BOOL readOnly;
 // Known to be a picture before it is pushed: full screen from the start,
@@ -344,10 +459,11 @@ static NSString *wq_file_hex_dump(NSData *data, BOOL truncated)
 
 @implementation WQFileViewController {
     NSString *_path;
-    UITextView *_textView;
+    WQNumberedTextView *_textView;
+    WQLineGutter *_gutter;
     WQPictureView *_pictureView;
     UIImageView *_imageView;        // the one in _pictureView
-    UIButton *_closeButton;         // in full screen, where there is no Back
+    UIButton *_closeButton;         // in full screen, for VoiceOver only
     UIActivityIndicatorView *_spinner;
     BOOL _fullScreen;               // a picture without bars (#140)
     UIBarButtonItem *_editButton;
@@ -442,7 +558,7 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
 {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.systemBackgroundColor;
-    _textView = [UITextView new];
+    _textView = [WQNumberedTextView new];
     _textView.translatesAutoresizingMaskIntoConstraints = NO;
     _textView.font = [UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightRegular];
     // File contents stay left-to-right in right-to-left languages, like code editors.
@@ -459,6 +575,12 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     // match count and next/previous, and Replace while editing.
     if (@available(iOS 16.0, *)) _textView.findInteractionEnabled = YES;
     [self.view addSubview:_textView];
+    _gutter = [[WQLineGutter alloc] initWithTextView:_textView];
+    _gutter.translatesAutoresizingMaskIntoConstraints = NO;
+    _gutter.on = NO;
+    [self.view addSubview:_gutter];
+    __weak WQLineGutter *gutter = _gutter;
+    _textView.didLayout = ^{ [gutter update]; };
     __weak typeof(self) weakSelf = self;
     wq_set_back_action(self, ^{ [weakSelf leave]; });
     UILayoutGuide *g = self.view.safeAreaLayoutGuide;
@@ -467,6 +589,11 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
         [_textView.bottomAnchor constraintEqualToAnchor:self.view.keyboardLayoutGuide.topAnchor],
         [_textView.leadingAnchor constraintEqualToAnchor:g.leadingAnchor],
         [_textView.trailingAnchor constraintEqualToAnchor:g.trailingAnchor],
+        // Left in right-to-left languages too, like the text.
+        [_gutter.topAnchor constraintEqualToAnchor:_textView.topAnchor],
+        [_gutter.bottomAnchor constraintEqualToAnchor:_textView.bottomAnchor],
+        [_gutter.leftAnchor constraintEqualToAnchor:_textView.leftAnchor],
+        [_gutter.widthAnchor constraintEqualToConstant:100],   // drawn only as wide as the inset
     ]];
     [self addPictureView];
     UIBarButtonItem *share = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAction
@@ -489,6 +616,7 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     _textView.text = WQLocalizedNullable(@"Loading…");
     if (_picture) {
         _textView.hidden = YES;
+        _pictureView.hidden = NO;   // empty, so tapping and pulling down work while it loads
         [_spinner startAnimating];
         [self setFullScreen:YES animated:NO];
     }
@@ -507,7 +635,9 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     _imageView.accessibilityLabel = _path.lastPathComponent;
     _spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleLarge];
     _spinner.color = UIColor.whiteColor;
-    // The system's close button: it brings its own look and spoken name.
+    // The system's close button: it brings its own look and spoken name. Only
+    // for VoiceOver, where pulling down and tapping work differently: it covered
+    // the corner of every picture, also a zoomed one (#144).
     _closeButton = [UIButton buttonWithType:UIButtonTypeClose];
     _closeButton.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     if (@available(iOS 26.0, *)) {   // only a bare cross there, lost on a light picture
@@ -541,6 +671,13 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     down.maximumNumberOfTouches = 1;
     down.delegate = self;
     for (UIGestureRecognizer *recognizer in @[twice, once, down]) [_pictureView addGestureRecognizer:recognizer];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(updateCloseButton)
+                                               name:UIAccessibilityVoiceOverStatusDidChangeNotification object:nil];
+}
+
+- (void)updateCloseButton
+{
+    _closeButton.hidden = !_fullScreen || !UIAccessibilityIsVoiceOverRunning();
 }
 
 - (void)pictureTapped:(UITapGestureRecognizer *)__unused tap
@@ -588,12 +725,13 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     return YES;
 }
 
-// Full screen: only the picture and a close button. A tap brings back the
-// name, Share and Open As.
+// Full screen: only the picture. A tap brings back the name, Back, Share and
+// Open As.
 - (void)setFullScreen:(BOOL)fullScreen animated:(BOOL)animated
 {
     _fullScreen = fullScreen;
-    _closeButton.hidden = !fullScreen;
+    [self updateCloseButton];
+    _spinner.color = fullScreen ? UIColor.whiteColor : UIColor.labelColor;
     void (^look)(void) = ^{
         self.view.backgroundColor = fullScreen ? UIColor.blackColor : UIColor.systemBackgroundColor;
         [self setNeedsStatusBarAppearanceUpdate];
@@ -612,6 +750,10 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
 {
     [super viewWillAppear:animated];
     if (_fullScreen) [self.navigationController setNavigationBarHidden:YES animated:animated];
+    // Swiping from the edge goes back in a zoomed picture too, instead of
+    // moving it (#144).
+    UIGestureRecognizer *back = self.navigationController.interactivePopGestureRecognizer;
+    if (back) [_pictureView.panGestureRecognizer requireGestureRecognizerToFail:back];
 }
 
 // Every other screen has its bar, however this one is left.
@@ -625,6 +767,7 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
 - (void)showTextInstead
 {
     [_spinner stopAnimating];
+    _pictureView.hidden = YES;
     _textView.hidden = NO;
     if (_fullScreen) [self setFullScreen:NO animated:YES];
 }
@@ -787,6 +930,7 @@ static UIImage *wq_animated_image(NSData *data)
         _kind = WQViewPlist;
         _plistFormat = display.plistFormat;
         _textView.text = display.plistText;
+        _gutter.on = YES;
         _syntaxLanguage = @"xml";
         [self highlightAfter:0];
         if (!WQPlistFormatIsWritable(display.plistFormat) || display.plistDatesRounded) {
@@ -821,6 +965,7 @@ static UIImage *wq_animated_image(NSData *data)
     if (display.text) {
         _kind = WQViewText;
         _textView.text = display.text;
+        _gutter.on = YES;
         _syntaxLanguage = _truncated ? nil : wq_syntax_language(_path.lastPathComponent, display.text);
         [self highlightAfter:0];
         if (!_truncated && !_readOnly) [self enableEditing];
@@ -890,6 +1035,7 @@ static UIImage *wq_animated_image(NSData *data)
 
 - (void)textViewDidChange:(UITextView *)textView
 {
+    [_gutter textChanged];
     if (_editState.saving) return;
     [_editState noteChange];
     [self highlightAfter:0.4];
@@ -2531,6 +2677,17 @@ static NSString *wq_sqlite_set_key(NSString *path)
             wq_sqlite_family_base(path.lastPathComponent)].lowercaseString;
 }
 
+// `message`, with a warning when something to delete is part of the photo,
+// music or ringtone library.
+static NSString *wq_delete_message(NSString *message, NSArray<NSString *> *paths)
+{
+    for (NSString *path in paths)
+        if (wq_is_in_media_library(path))
+            return WQVerbatim([message stringByAppendingFormat:@"\n\n%@",
+                WQLocalized(@"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead.")]);
+    return message;
+}
+
 // Delete Permanently (#135) asks once more: nothing brings these files back.
 static void wq_confirm_permanent_delete(UIViewController *host, void (^go)(void))
 {
@@ -2649,7 +2806,7 @@ static void wq_confirm_delete_folders_flow(UIViewController *host, NSArray<NSStr
             else if (total.state == WQTreeCountUnreadable)
                 [message appendFormat:@"\n\n%@", WQLocalized(@"Some folders or items could not be read, so these totals may be incomplete. Anything in them that is not a regular file is removed without a backup.")];
             UIAlertController *alert = wq_alert_controller(title, nil, UIAlertControllerStyleAlert);
-            alert.message = message;
+            alert.message = wq_delete_message(message, paths);
             [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
             [alert addAction:wq_alert_action(@"Delete", UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {
                 wq_delete_trees_flow(host, paths, identities, total.regular + total.other, NO, finished);
@@ -2688,6 +2845,7 @@ static void wq_confirm_delete_selection(UIViewController *host, NSArray<NSString
     UIAlertController *alert = wq_alert_controller(title, special
         ? @"Files are copied to Backups first. Links and special files (pipes, sockets) are removed without a backup and can't be restored."
         : @"Files are copied to Backups first.", UIAlertControllerStyleAlert);
+    alert.message = wq_delete_message(alert.message, paths);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     void (^remove)(BOOL) = ^(BOOL permanently) {
         leaveSelection();
@@ -4784,6 +4942,8 @@ static NSString *wq_builtin_title_key(NSString *path, NSString *title);
     if (!self.readOnly && !_backupStorage) {
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New Folder") image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:nil
                           handler:^(UIAction *__unused a) { [weakSelf promptNewFolder]; }]];
+        [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New File") image:[UIImage systemImageNamed:@"doc.badge.plus"] identifier:nil
+                          handler:^(UIAction *__unused a) { [weakSelf promptNewFile]; }]];
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"Import Files") image:[UIImage systemImageNamed:@"square.and.arrow.down"] identifier:nil
                           handler:^(UIAction *__unused a) { [weakSelf importFile]; }]];
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"Import Folder") image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:nil
@@ -6505,12 +6665,11 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     [self updateBackupSelectionBar];
 }
 
-// Swipe left to delete, with the same rules and confirmation as the
-// long-press menu (files are backed up first; backups only as whole units).
-- (UISwipeActionsConfiguration *)deleteSwipeForRowAtIndexPath:(NSIndexPath *)indexPath
+// Swipe left: Delete, with the same rules and confirmation as the long-press
+// menu (files are backed up first; backups only as whole units).
+- (UIContextualAction *)deleteSwipeActionForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    if (_selectingBackups || _selectingFiles || _error || [self grid] || !wq_deleting_allowed()) return nil;
-    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _items.count) return nil;
+    if (!wq_deleting_allowed()) return nil;
     WQItem *item = _items[(NSUInteger)indexPath.row];
     BOOL backupUnit = item.isDir && wq_backup_unit_deletable(item.path);
     BOOL regular = !self.readOnly && !_backupStorage;
@@ -6531,26 +6690,12 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
         else [strongSelf confirmDelete:current];
     }];
     action.image = [UIImage systemImageNamed:@"trash"];
-    UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:@[action]];
-    config.performsFirstActionWithFullSwipe = YES;
-    return config;
+    return action;
 }
 
-- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView
-    trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath
+- (UIContextualAction *)renameSwipeActionForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    return [self deleteSwipeForRowAtIndexPath:indexPath];
-}
-
-- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView
-    leadingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath
-{
-    // Delete is on the left swipe only (issue #36); swiping right offers
-    // Rename (#127), and a full swipe does nothing, so nothing happens by
-    // accident.
-    UISwipeActionsConfiguration *none = [UISwipeActionsConfiguration configurationWithActions:@[]];
-    if (_selectingBackups || _selectingFiles || _error || [self grid] || self.readOnly || _backupStorage) return none;
-    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _items.count) return none;
+    if (self.readOnly || _backupStorage) return nil;
     NSString *itemPath = [_items[(NSUInteger)indexPath.row].path copy];
     __weak typeof(self) weakSelf = self;
     UIContextualAction *rename = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal
@@ -6563,8 +6708,26 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     }];
     rename.image = [UIImage systemImageNamed:@"pencil"];
     rename.backgroundColor = UIColor.systemBlueColor;
-    UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:@[rename]];
-    config.performsFirstActionWithFullSwipe = NO;
+    return rename;
+}
+
+// Both actions are on the left swipe. The right swipe has none: iOS 26 and
+// later go back with a swipe from anywhere, and Rename there (#127) took that
+// swipe on every row (#145).
+- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView
+    trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    if (_selectingBackups || _selectingFiles || _error || [self grid]) return nil;
+    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _items.count) return nil;
+    UIContextualAction *remove = [self deleteSwipeActionForRowAtIndexPath:indexPath];
+    UIContextualAction *rename = [self renameSwipeActionForRowAtIndexPath:indexPath];
+    NSMutableArray<UIContextualAction *> *actions = [NSMutableArray array];
+    if (remove) [actions addObject:remove];
+    if (rename) [actions addObject:rename];
+    if (!actions.count) return nil;
+    UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:actions];
+    // A full swipe runs the first action: only Delete, which asks first.
+    config.performsFirstActionWithFullSwipe = remove != nil;
     return config;
 }
 
@@ -6805,6 +6968,26 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     [self presentViewController:alert animated:YES completion:nil];
 }
 
+// An empty file (#148); tapping it opens the text editor.
+- (void)promptNewFile
+{
+    UIAlertController *alert = wq_alert_controller(@"New File", WQVerbatim(_path), UIAlertControllerStyleAlert);
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *f) {
+        f.placeholder = WQLocalizedNullable(@"Name");
+        f.autocorrectionType = UITextAutocorrectionTypeNo;
+        f.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    }];
+    [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+    __weak UIAlertController *weakAlert = alert;   // the action belongs to the alert
+    [alert addAction:wq_alert_action(@"Create", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
+        NSString *name = weakAlert.textFields.firstObject.text;
+        if (name.length == 0 || [name containsString:@"/"]) return;
+        NSString *path = [self->_path stringByAppendingPathComponent:name];
+        [self runIO:^BOOL(NSString **error) { return wq_create_file(path, [NSData data], error); } failure:WQLocalizedNullable(@"Cannot create file")];
+    })];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
 - (void)renameSelectedFile
 {
     NSString *path = [self selectedFilePaths].firstObject;
@@ -6856,7 +7039,8 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     if (item.isLink) {
         message = WQLocalizedFormat(@"%@\n\nRemoves the symbolic link only; its target is not changed.", item.path);
     } else if (item.isDir) {
-        if (wq_is_protected_folder(item.path)) {
+        // The media library folders get the refusal, even when empty.
+        if (wq_is_protected_folder(item.path) && !wq_is_media_library_folder(item.path)) {
             message = WQLocalizedFormat(@"%@\n\nOnly empty folders can be deleted.", item.path);
         } else {
             [self confirmDeleteFolders:@[item.path] identities:@[item.identity ?: wq_item_identity(item.path) ?: (id)NSNull.null]];
@@ -6867,6 +7051,7 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     } else {
         message = WQLocalizedFormat(@"%@\n\nThis special file is removed; no backup is kept.", item.path);
     }
+    message = wq_delete_message(message, @[item.path]);
     UIAlertController *alert = wq_alert_controller(WQVerbatim(WQLocalizedFormat(@"Delete \"%@\"?", item.name)), message, UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
     [alert addAction:wq_alert_action(@"Delete", UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {

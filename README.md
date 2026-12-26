@@ -11,7 +11,7 @@ escapes: no jailbreak and no kernel exploit. See [Access routes](#access-routes)
 > no App Group. hotd0g needs no special entitlement (tested with a free
 > certificate on iOS 15.8.8, 16, 17, 18 and iPadOS 27.0.1, and with paid
 > development and distribution signatures on iPadOS 27.0.1); on iOS 18 and
-> iOS 27 it needs a FileProvider carrier (iOS 15/16/17 don't). See
+> later it needs a FileProvider carrier (iOS 15/16/17 don't). See
 > [Signing: hotd0g](#signing-hotd0g-ios-161718).
 
 <p align="center"><img src="screenshots/ipad-home.webp" width="520" alt="WQ Files home screen on iPad"></p>
@@ -134,7 +134,7 @@ used; the Log shows the choice.
 | Route | Works on | Needs |
 |---|---|---|
 | **worse_query** (default where available) | iOS 26.0–26.7.3, iOS 27.0–27.3 beta 1 | An App Group entitlement |
-| **hotd0g** | iOS 15.0 and later, including iOS 27.3 beta 2+ (tested up to iPadOS 27.0.1, reported working up to 27.4 beta 1) | No special entitlement. A FileProvider carrier on iOS 18 and iOS 27 (iOS 15/16/17 need none); where worse_query works, the carrier is optional and only speeds up listing |
+| **hotd0g** | iOS 15.0 and later, including iOS 27.3 beta 2+ (tested up to iPadOS 27.0.1, reported working up to 27.4 beta 1) | No special entitlement. A FileProvider carrier on iOS 18 and later (iOS 15/16/17 need none); where worse_query works, the carrier is optional and only speeds up listing |
 
 **Automatic** uses worse_query where it works and falls back to hotd0g.
 **Prefer hotd0g** tries hotd0g first. **worse_query only** disables hotd0g.
@@ -320,7 +320,7 @@ fitting [viewer or editor](#viewers-and-editors); **Open As** switches
 between them.
 
 - **Basics**: create folders, import files (several at once) or whole
-  folders, rename, delete (long-press, or swipe a row left; deleting always
+  folders, rename and delete (long-press, or swipe a row left; deleting always
   asks first). Long-press a folder to share it as a ZIP.
 - **Import Folder** where a folder of that name exists asks: **Merge and
   Replace** adds the new files and replaces those with the same name (backed
@@ -357,7 +357,8 @@ between them.
   not even iOS unless it removes the lock itself. iOS may refuse to lock some
   files. Copies and backups of a locked file aren't locked, and the Cache
   Cleaner still removes locked files.
-- **••• menu**: **Search Inside Folders…** (names in all subfolders; tap
+- **••• menu**: **New Folder** and **New File** (an empty file; tap it to
+  write in it), **Search Inside Folders…** (names in all subfolders; tap
   **Select** in the results to move or delete several at once),
   **Largest Files** (the 100 biggest below the folder), **Disk Usage** (a
   pie chart of what takes up the space; tap a slice or row to go deeper, small
@@ -401,8 +402,10 @@ between them.
   temporary folder first. Videos open in full screen; ✕ or a swipe down closes
   them, and pinching fills the screen.
 - **Images** open in full screen. Pinch or double-tap to zoom, tap once for the
-  name, Share and Open As, and close with ✕ or a swipe down.
-- **Text**: text is editable, plists can also be edited as XML text. Syntax
+  name, Back, Share and Open As, and close with a swipe down or from the left
+  edge. With VoiceOver on there is also a close button.
+- **Text**: text is editable, plists can also be edited as XML text. Line
+  numbers on the left are only shown, never copied or saved. Syntax
   colors (up to 1 MB) for XML/plist, JSON, YAML, INI/TOML, CSS,
   SQL, Markdown, C/Objective-C, Swift, JavaScript/TypeScript, Java/Kotlin, Go,
   Rust, Python, shell, Ruby and Lua.
@@ -515,7 +518,8 @@ builds a shortcut that cleans the apps you choose, by tap or every night.
 - The actions follow the app's rules: deleted files go to Recently Deleted, a
   replaced file is kept in Backups, Copy and Save File give "Name 2" for a
   name that is taken, and Move, Rename and New Folder refuse it. Container
-  roots and WQ Files' own backup storage can't be deleted, moved or renamed.
+  roots, the photo and music library folders (see [Safety](#safety)) and
+  WQ Files' own backup storage can't be deleted, moved or renamed.
 - An action that had to wait more than 20 seconds because WQ Files was busy
   (a backup or restore) is not run; run the shortcut again.
 - **Restore App Backup** replaces the data of an app or App Group without
@@ -633,7 +637,9 @@ delete it from Backups for good. Deleting a folder deletes everything in it
 after saying how many files that is; every file is copied to Backups first
 (one backup for the whole folder), so it can be restored from Recently
 Deleted. App and system containers themselves (and the folders above them)
-can't be deleted. Symbolic links are removed as links. Clearing an app's
+can't be deleted. The same goes for `DCIM`, `PhotoData` and `iTunes_Control` in
+`/private/var/mobile/Media`, which hold your photos, videos, synced music and
+ringtones; what is inside them can be deleted, after a warning. Symbolic links are removed as links. Clearing an app's
 data and cleaning caches delete without a file-by-file backup; Apps offers to
 back up Documents and Library first, while `tmp` is discarded and cannot be
 restored. Close the target app before backup, restore, or clear. App copies are
@@ -755,10 +761,10 @@ and only change what you understand.
   `cache scan: Crash Logs can't be read at …`. **Prefer hotd0g** opened it on
   iPadOS 27.0.1.
 - **hotd0g says a carrier is missing**: a carrier is needed only on iOS 18 and
-  iOS 27; on iOS 15/16/17 hotd0g reaches the folders without one. Where it is
-  needed and iCloud Drive is on, hotd0g uses the `Mobile Documents` /
-  `com~apple~CloudDocs` FileProvider bookmark automatically, so no picker
-  appears. With iCloud Drive off, choose any folder under **On My iPhone** once
+  later; on iOS 15/16/17 hotd0g reaches the folders without one. Where it is
+  needed, WQ Files finds one by itself in most cases (its own Documents
+  folder, iCloud Drive, or a placeholder), so no picker appears. If the Log
+  says that none worked, choose any folder under **On My iPhone** once
   in **Settings → Troubleshooting → hotd0g Local Setup**; the selected folder
   is bookmarked, not read, and saving it runs a real test. On iOS 26/27,
   worse_query already provides access, so a missing carrier is not a problem:
@@ -858,8 +864,13 @@ the cause: follow **hotd0g can't connect** under
 signer has to keep the bundle ID in `application-identifier` the same as the
 one WQ Files is installed under).
 
-Carrier: needed on iOS 18 and iOS 27; iOS 15/16/17 reach the folders without
-one. With iCloud Drive on, hotd0g finds the bookmark itself. Otherwise open
+Carrier: needed on iOS 18 and later; iOS 15/16/17 reach the folders without
+one. WQ Files looks for the bookmark itself: its own Documents folder, then
+iCloud Drive. If neither has a FileProvider identifier, it tries its own
+folder with a placeholder identifier and keeps that only if it really opens
+the app folders (the Log says `hotdog: placeholder carrier …`). Tested on iOS
+15.8.8, 16.4, 17.3.1, 18.5, 26.7.1, 27.2.1 and 27.3.1.
+Otherwise open
 **Settings → Troubleshooting → hotd0g Local Setup** and choose any folder
 under **On My iPhone** once. The folder is bookmarked, not read. On iOS 26/27
 worse_query already works, so this is optional there — only for hotd0g's
@@ -963,7 +974,9 @@ welcome.
   [hotd0g](https://github.com/lostfnm/hotd0g) by lost
   ([@lost_fnm](https://x.com/lost_fnm)), both GPL-3.0-or-later; hotd0g with
   ideas from [blobswap](https://github.com/rooootdev/blobswap) and
-  [M7C10](https://github.com/iOSVNNews/M7C10). This app reimplements both.
+  [M7C10](https://github.com/iOSVNNews/M7C10), and the placeholder carrier as in
+  [Facet](https://github.com/huami1314/Facet) and GestaltX by huami1314. This
+  app reimplements both.
 - Container enumeration with `fsgetpath`: from
   [KAMUI](https://github.com/murk-sus/kamui-escape) by murk-sus.
 - Simplified Chinese translation: [iosrxwy](https://github.com/iosrxwy)

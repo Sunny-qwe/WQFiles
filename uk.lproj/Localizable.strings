@@ -36,6 +36,7 @@
 "Copy Identifier" = "Копіювати ідентифікатор";
 "Copy Path" = "Копіювати шлях";
 "New Folder" = "Нова папка";
+"New File" = "Новий файл";
 "Import File" = "Імпортувати файл";
 "Select" = "Вибрати";
 "Select All" = "Вибрати все";
@@ -136,6 +137,7 @@
 "Open System Group" = "Відкрити системну групу";
 "A folder or file path" = "Шлях до папки або файлу";
 "Cannot create folder" = "Не вдалося створити папку";
+"Cannot create file" = "Не вдалося створити файл";
 "Cannot rename" = "Не вдалося перейменувати";
 "Cannot delete" = "Не вдалося видалити";
 "Cannot delete backup" = "Не вдалося видалити резервну копію";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Зміниться лише назва, що показується у WQ Files. Залиште поле порожнім, щоб знову показувати початкову назву.";
 "Save to Files…" = "Зберегти у «Файли»…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Пропущено: %lu. Ці елементи не вдалося прочитати, або це посилання чи спеціальні файли.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Це частина вашої медіатеки фото, музики або рингтонів. Видалення тут може пошкодити медіатеку. Якщо можливо, видаліть це в програмі «Фото» або «Музика».";

@@ -21,6 +21,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.9.93",
+          "buildVersion": "162",
+          "date": "2026-12-25",
+          "size": 4409193,
+          "downloadURL": "https://github.com/kolbicz/WQFiles/releases/download/v0.9.93/WQFiles.ipa",
+          "localizedDescription": "Line numbers in the text editor, and New File in every folder. hotd0g no longer needs you to choose a folder in most cases. WQ Files recognizes almost all app extensions on iOS 26. Nothing covers full-screen pictures any more, Rename is on the left swipe, and the photo and music library folders are protected from deleting.",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.9.92",
           "buildVersion": "161",
           "date": "2026-12-24",

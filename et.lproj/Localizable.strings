@@ -36,6 +36,7 @@
 "Copy Identifier" = "Kopeeri identifikaator";
 "Copy Path" = "Kopeeri asukohatee";
 "New Folder" = "Uus kaust";
+"New File" = "Uus fail";
 "Import File" = "Impordi fail";
 "Select" = "Vali";
 "Select All" = "Vali kõik";
@@ -136,6 +137,7 @@
 "Open System Group" = "Ava süsteemirühm";
 "A folder or file path" = "Kausta või faili tee";
 "Cannot create folder" = "Kausta ei saa luua";
+"Cannot create file" = "Faili ei saa luua";
 "Cannot rename" = "Ümbernimetamine pole võimalik";
 "Cannot delete" = "Kustutamine pole võimalik";
 "Cannot delete backup" = "Varukoopiat ei saa kustutada";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Muutub ainult WQ Filesis kuvatav nimi. Algse nime uuesti kuvamiseks jätke see tühjaks.";
 "Save to Files…" = "Salvesta Failidesse…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Välja jäetud: %lu. Neid üksusi ei saanud lugeda või on need lingid või erifailid.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "See on osa sinu fotode, muusika või helinate teegist. Siin kustutamine võib teeki kahjustada. Võimaluse korral kustuta see rakenduses Photos või Music.";

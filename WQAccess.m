@@ -2628,6 +2628,9 @@ BOOL wq_create_file(NSString *path, NSData *data, NSString **errorText)
         if (errorText) *errorText = WQLocalized(@"Invalid file path");
         return NO;
     }
+    // As in wq_create_file_from: no new -wal or -journal next to an open database.
+    NSString *refusal = wq_sqlite_is_companion(path.lastPathComponent) ? wq_sqlite_family_refusal(path) : nil;
+    if (refusal) { if (errorText) *errorText = refusal; return NO; }
     NSString *parentPath = path.stringByDeletingLastPathComponent;
     int parent = wq_open_directory_flags(parentPath, O_SEARCH);
     if (parent < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
@@ -2904,8 +2907,30 @@ static BOOL wq_delete_regular_at(int dir, NSString *path, const struct stat *st,
     return rc == 0;
 }
 
-// Container roots and everything above them: deleting one would remove a
-// whole app's (or the system's) data, so folder deletes refuse them.
+// The photos and videos, the Photos library's database and edits, and synced
+// music and ringtones. Losing one of these folders loses the whole library.
+static NSArray<NSString *> *wq_media_library_folders(void)
+{
+    return @[@"/private/var/mobile/Media/DCIM", @"/private/var/mobile/Media/PhotoData",
+             @"/private/var/mobile/Media/iTunes_Control"];
+}
+
+BOOL wq_is_media_library_folder(NSString *path)
+{
+    return [wq_media_library_folders() containsObject:WQCanonicalVarPath(path)];
+}
+
+BOOL wq_is_in_media_library(NSString *path)
+{
+    NSString *p = WQCanonicalVarPath(path);
+    for (NSString *folder in wq_media_library_folders())
+        if ([p hasPrefix:[folder stringByAppendingString:@"/"]]) return YES;
+    return NO;
+}
+
+// Container roots and everything above them, and the media library folders:
+// deleting one would remove a whole app's (or the system's) data, so folder
+// deletes, moves and renames refuse them.
 BOOL wq_is_protected_folder(NSString *path)
 {
     NSString *p = WQCanonicalVarPath(path);
@@ -2919,6 +2944,7 @@ BOOL wq_is_protected_folder(NSString *path)
         if ([parent hasPrefix:[p stringByAppendingString:@"/"]] || [p isEqualToString:parent]) return YES;   // the parent or above
         if ([p.stringByDeletingLastPathComponent isEqualToString:parent]) return YES;                       // a container root
     }
+    if (wq_is_media_library_folder(p)) return YES;
     // Shallow system paths (/, /private, /private/var, /private/var/mobile…).
     return p.pathComponents.count <= 5;
 }
@@ -3247,6 +3273,12 @@ static BOOL wq_delete_one(NSString *path, NSDictionary<NSString *, NSNumber *> *
         BOOL ok = wq_delete_regular(path, &st, stamp, errorText);
         wq_log(@"delete%@: %@ -> %@", stamp == kWQNoBackupStamp ? @" permanently" : @"", path, ok ? @"OK" : (errorText && *errorText ? *errorText : @"failed"));
         return ok;
+    }
+    // Not even when it is empty.
+    if (S_ISDIR(st.st_mode) && wq_is_media_library_folder(path)) {
+        close(parent);
+        if (errorText) *errorText = WQLocalized(@"This folder can't be deleted: it holds an app's or the system's data.");
+        return NO;
     }
     int flags = S_ISDIR(st.st_mode) ? AT_REMOVEDIR : 0;
     WQ_TREE_HOOK(@"deleteReady", path);

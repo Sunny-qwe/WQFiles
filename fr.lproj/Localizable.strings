@@ -36,6 +36,7 @@
 "Copy Identifier" = "Copier l’identifiant";
 "Copy Path" = "Copier le chemin";
 "New Folder" = "Nouveau dossier";
+"New File" = "Nouveau fichier";
 "Import File" = "Importer un fichier";
 "Select" = "Sélectionner";
 "Select All" = "Tout sélectionner";
@@ -136,6 +137,7 @@
 "Open System Group" = "Ouvrir le groupe système";
 "A folder or file path" = "Chemin d’un dossier ou d’un fichier";
 "Cannot create folder" = "Impossible de créer le dossier";
+"Cannot create file" = "Impossible de créer le fichier";
 "Cannot rename" = "Impossible de renommer";
 "Cannot delete" = "Impossible de supprimer";
 "Cannot delete backup" = "Impossible de supprimer la sauvegarde";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Seul le nom affiché dans WQ Files change. Laissez-le vide pour afficher à nouveau le nom d’origine.";
 "Save to Files…" = "Enregistrer dans Fichiers…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Éléments omis : %lu. Ces éléments n'ont pas pu être lus, ou sont des liens ou des fichiers spéciaux.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Cet élément fait partie de votre bibliothèque de photos, de musique ou de sonneries. Le supprimer ici peut endommager la bibliothèque. Si possible, supprimez-le plutôt dans l’app Photos ou Musique.";

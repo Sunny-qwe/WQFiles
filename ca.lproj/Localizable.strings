@@ -36,6 +36,7 @@
 "Copy Identifier" = "Copia l'identificador";
 "Copy Path" = "Copia el camí";
 "New Folder" = "Carpeta nova";
+"New File" = "Fitxer nou";
 "Import File" = "Importa un fitxer";
 "Select" = "Selecciona";
 "Select All" = "Selecciona-ho tot";
@@ -136,6 +137,7 @@
 "Open System Group" = "Obre el grup del sistema";
 "A folder or file path" = "Un camí de carpeta o fitxer";
 "Cannot create folder" = "No es pot crear la carpeta";
+"Cannot create file" = "No es pot crear el fitxer";
 "Cannot rename" = "No es pot canviar el nom";
 "Cannot delete" = "No es pot suprimir";
 "Cannot delete backup" = "No es pot suprimir la còpia de seguretat";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Només canvia el nom que es mostra a WQ Files. Deixa'l buit per tornar a mostrar el nom original.";
 "Save to Files…" = "Desa a Fitxers…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Omesos: %lu. Aquests elements no s'han pogut llegir, o són enllaços o fitxers especials.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Això forma part de la teva biblioteca de fotos, música o tons. Si ho elimines aquí, la biblioteca es pot malmetre. Si pots, elimina-ho a l'app Fotos o Música.";

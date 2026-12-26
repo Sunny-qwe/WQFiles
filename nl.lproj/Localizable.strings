@@ -36,6 +36,7 @@
 "Copy Identifier" = "Identificatie kopiëren";
 "Copy Path" = "Pad kopiëren";
 "New Folder" = "Nieuwe map";
+"New File" = "Nieuw bestand";
 "Import File" = "Bestand importeren";
 "Select" = "Selecteren";
 "Select All" = "Alles selecteren";
@@ -136,6 +137,7 @@
 "Open System Group" = "Systeemgroep openen";
 "A folder or file path" = "Een map- of bestandspad";
 "Cannot create folder" = "Kan map niet aanmaken";
+"Cannot create file" = "Kan bestand niet aanmaken";
 "Cannot rename" = "Kan naam niet wijzigen";
 "Cannot delete" = "Kan niet verwijderen";
 "Cannot delete backup" = "Kan back-up niet verwijderen";
@@ -1491,3 +1493,4 @@
 "Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Alleen de naam die in WQ Files wordt getoond, verandert. Laat leeg om de oorspronkelijke naam weer te tonen.";
 "Save to Files…" = "Bewaar in Bestanden…";
 "Left out: %lu. These items couldn't be read, or are links or special files." = "Weggelaten: %lu. Deze onderdelen konden niet worden gelezen, of zijn links of speciale bestanden.";
+"This is part of your photo, music or ringtone library. Deleting it here can damage the library. If possible, delete it in the Photos or Music app instead." = "Dit hoort bij je foto-, muziek- of beltoonbibliotheek. Als je het hier verwijdert, kan de bibliotheek beschadigd raken. Verwijder het zo mogelijk in de app Foto's of Muziek.";
